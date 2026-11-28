@@ -1,0 +1,56 @@
+{
+  "id": "./index.html",
+  "name": "Campus Commuters – Aus Pendelzeit wird gemeinsame Zeit",
+  "short_name": "Commuters",
+  "description": "Online-Community für pendelnde HSG-Studierende: Gemeinsam lernen, reden oder anonym mitfahren auf derselben Zugstrecke.",
+  "lang": "de-CH",
+  "dir": "ltr",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "theme_color": "#0f5c32",
+  "background_color": "#f6f3ec",
+  "categories": ["education", "social", "travel"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Heute im Zug",
+      "short_name": "Heute",
+      "description": "Direkt zum Zug-Check-in und Matching für heute",
+      "url": "./index.html#heute"
+    },
+    {
+      "name": "Streckengruppe",
+      "short_name": "Strecke",
+      "description": "Lernzug-Ritual, Stammtisch und Streckenchat öffnen",
+      "url": "./index.html#strecke"
+    },
+    {
+      "name": "Beamer-Modus",
+      "short_name": "Beamer",
+      "description": "Live-Präsentationsansicht für den Hörsaal starten",
+      "url": "./index.html?mode=beamer"
+    }
+  ]
+}

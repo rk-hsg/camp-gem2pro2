@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5c32">
+  <meta name="description" content="Campus Commuters – Aus Pendelzeit wird gemeinsame Zeit. HSG-Community für pendelnde Studierende zum Lernen, Reden oder anonymen Mitfahren.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Campus Commuters – Aus Pendelzeit wird gemeinsame Zeit</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
+
+  <!-- Zero-CDN: Alle Styles & Bibliotheken lokal aus vendor/ -->
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./css/app.css">
+</head>
+<body class="app-body">
+  <div id="app-shell" class="app-shell">
+    <!-- Sticky Glasmorphismus-Header (Mobile & Desktop) -->
+    <header id="app-header" class="app-header glass-surface">
+      <div class="header-brand" data-nav="#/heute" role="button" tabindex="0" aria-label="Zur Startansicht">
+        <svg class="brand-logo" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0f5c32"></rect>
+          <path d="M16 19 C26 19, 28 32, 37 32 L46 32" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"></path>
+          <path d="M16 45 C26 45, 28 32, 37 32 L46 32" fill="none" stroke="#e3d9c6" stroke-width="5" stroke-linecap="round"></path>
+          <circle cx="16" cy="19" r="5" fill="#ffffff"></circle>
+          <circle cx="16" cy="45" r="5" fill="#e3d9c6"></circle>
+          <circle cx="48" cy="32" r="6.5" fill="#7ba7b3"></circle>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">Campus Commuters</span>
+          <span id="header-sync-badge" class="sync-pill sync-pill--local" title="Verbindungsstatus">
+            <span class="sync-dot"></span>
+            <span class="sync-label">Initialisiere…</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-toggle-theory-chips" type="button" class="icon-pill" title="Theorie-Chips («Warum so?») ein-/ausblenden" aria-pressed="true">
+          <span aria-hidden="true">🎓</span>
+          <span class="icon-pill-label">Theorie</span>
+        </button>
+        <button id="btn-open-beamer" type="button" class="icon-pill icon-pill--accent" title="Beamer-Präsentationsmodus öffnen">
+          <span aria-hidden="true">📽️</span>
+          <span class="icon-pill-label">Beamer</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hauptbereich für alle gerouteten Views (#/join, #/heute, #/karte, #/strecke, #/profil, #/theorie) -->
+    <main id="app-main" class="app-main" role="main" aria-live="polite"></main>
+
+    <!-- Mobile-First Bottom Navigation -->
+    <nav id="app-nav" class="bottom-nav glass-surface" aria-label="Hauptnavigation">
+      <a href="#/heute" class="nav-item" data-route="heute">
+        <span class="nav-icon" aria-hidden="true">🚆</span>
+        <span class="nav-label">Heute</span>
+      </a>
+      <a href="#/karte" class="nav-item" data-route="karte">
+        <span class="nav-icon" aria-hidden="true">🗺️</span>
+        <span class="nav-label">Karte</span>
+      </a>
+      <a href="#/strecke" class="nav-item" data-route="strecke">
+        <span class="nav-icon" aria-hidden="true">👥</span>
+        <span class="nav-label">Strecke</span>
+      </a>
+      <a href="#/profil" class="nav-item" data-route="profil">
+        <span class="nav-icon" aria-hidden="true">🪪</span>
+        <span class="nav-label">Profil</span>
+      </a>
+      <a href="#/theorie" class="nav-item" data-route="theorie">
+        <span class="nav-icon" aria-hidden="true">🎓</span>
+        <span class="nav-label">Theorie</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Dunkles Vollbild-Overlay: Beamer-Präsentationsmodus (#/beamer) -->
+  <section id="beamer-overlay" class="beamer-overlay hidden" aria-label="Beamer-Präsentationsmodus">
+    <header class="beamer-topbar">
+      <div class="beamer-brand">
+        <svg class="brand-logo" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0f5c32"></rect>
+          <path d="M16 19 C26 19, 28 32, 37 32 L46 32" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"></path>
+          <path d="M16 45 C26 45, 28 32, 37 32 L46 32" fill="none" stroke="#e3d9c6" stroke-width="5" stroke-linecap="round"></path>
+          <circle cx="16" cy="19" r="5" fill="#ffffff"></circle>
+          <circle cx="16" cy="45" r="5" fill="#e3d9c6"></circle>
+          <circle cx="48" cy="32" r="6.5" fill="#7ba7b3"></circle>
+        </svg>
+        <div>
+          <h1 class="beamer-title">Campus Commuters <span class="beamer-badge">LIVE HÖRSAAL</span></h1>
+          <p class="beamer-subtitle">«Aus Pendelzeit wird gemeinsame Zeit.» · HSG 9,012 Community Management HS26</p>
+        </div>
+      </div>
+
+      <div class="beamer-controls">
+        <span id="beamer-sim-clock" class="beamer-clock hidden">⏱️ 07:07 · ×20</span>
+        <button type="button" class="beamer-key-btn" data-beamer-action="demo"><kbd>D</kbd> Demo</button>
+        <button type="button" class="beamer-key-btn" data-beamer-action="scenario"><kbd>S</kbd> Szenario ×20</button>
+        <button type="button" class="beamer-key-btn" data-beamer-action="overview"><kbd>C</kbd> Übersicht</button>
+        <button type="button" class="beamer-key-btn" data-beamer-action="pilot"><kbd>Z</kbd> Pilotstrecke</button>
+        <button type="button" class="beamer-key-btn" data-beamer-action="fullscreen"><kbd>F</kbd> Vollbild</button>
+        <button type="button" class="beamer-key-btn beamer-key-btn--exit" data-beamer-action="exit"><kbd>ESC</kbd> Schliessen</button>
+      </div>
+    </header>
+
+    <div class="beamer-grid">
+      <!-- Links: Dynamischer QR-Code & Live-Metriken -->
+      <aside class="beamer-col beamer-col--left">
+        <div class="beamer-card beamer-qr-card">
+          <div class="beamer-card-kicker">Ohne Passwort beitreten</div>
+          <div id="beamer-qr-box" class="beamer-qr-box" aria-label="QR-Code zum Beitreten"></div>
+          <p id="beamer-join-url" class="beamer-join-url"></p>
+          <div class="beamer-room-meta">
+            <span>Raum: <strong id="beamer-room-code">hsg-hs26-live</strong></span>
+            <span id="beamer-sync-mode" class="beamer-sync-tag">Lokal-Sync</span>
+          </div>
+        </div>
+
+        <div class="beamer-card beamer-kpi-card">
+          <div class="beamer-kpi-grid">
+            <div class="beamer-kpi">
+              <span id="beamer-kpi-users" class="beamer-kpi-val">0</span>
+              <span class="beamer-kpi-lbl">Mitglieder</span>
+            </div>
+            <div class="beamer-kpi">
+              <span id="beamer-kpi-checkins" class="beamer-kpi-val">0</span>
+              <span class="beamer-kpi-lbl">Heute im Zug</span>
+            </div>
+            <div class="beamer-kpi">
+              <span id="beamer-kpi-anon" class="beamer-kpi-val">0</span>
+              <span class="beamer-kpi-lbl">Anonym (Lurker)</span>
+            </div>
+            <div class="beamer-kpi">
+              <span id="beamer-kpi-m2m" class="beamer-kpi-val">0%</span>
+              <span class="beamer-kpi-lbl">M2M nach KI-Brücke</span>
+            </div>
+          </div>
+
+          <div class="beamer-mass-block">
+            <div class="beamer-mass-head">
+              <span>Kritische Masse Pilotstrecke</span>
+              <strong id="beamer-mass-pct">0%</strong>
+            </div>
+            <div class="progress-track progress-track--dark">
+              <div id="beamer-mass-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <div id="beamer-tier-split" class="beamer-tier-split"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mitte: Live-Korridorkarte + Pop-up-Bühne für Neueinstiege -->
+      <div class="beamer-col beamer-col--center">
+        <div class="beamer-map-frame">
+          <div id="beamer-map" class="beamer-map-canvas"></div>
+          <div class="beamer-map-overlay-top">
+            <span class="beamer-pill">🚆 IC 1 Zürich HB → St. Gallen · Wagen 7, Oberdeck</span>
+            <span class="beamer-pill beamer-pill--privacy">🔒 Kein Live-GPS · Fahrplanbasiert</span>
+          </div>
+          <div id="beamer-popups" class="beamer-popups" aria-live="assertive"></div>
+        </div>
+      </div>
+
+      <!-- Rechts: Echtzeit-Feed & Absichten-Verteilung -->
+      <aside class="beamer-col beamer-col--right">
+        <div class="beamer-card beamer-intents-card">
+          <div class="beamer-card-kicker">Absichten heute im Zug</div>
+          <div id="beamer-intent-bars" class="beamer-intent-bars"></div>
+        </div>
+
+        <div class="beamer-card beamer-feed-card">
+          <div class="beamer-card-head">
+            <span class="beamer-card-kicker">Live-Feed (Echtzeit)</span>
+            <span class="live-dot-indicator">● LIVE</span>
+          </div>
+          <div id="beamer-feed-list" class="beamer-feed-list"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Theorie-Drawer / Modal («Warum so?» 🎓 Chips) -->
+  <div id="theory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="theory-modal-title">
+    <div class="modal-sheet glass-surface">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <span id="theory-modal-kicker" class="badge badge--accent">HSG 9,012 · Theorie-Bezug</span>
+          <h2 id="theory-modal-title" class="modal-title">Theorie</h2>
+        </div>
+        <button type="button" class="btn-icon-close" data-close-modal="theory-modal" aria-label="Schliessen">✕</button>
+      </div>
+      <div id="theory-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <a href="#/theorie" class="btn btn--ghost" data-close-modal="theory-modal">Alle 6 Abgabekapitel ansehen</a>
+        <button type="button" class="btn btn--primary" data-close-modal="theory-modal">Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generisches Aktions-Modal (Melden, Blockieren, Moderation, revDSG-Löschung) -->
+  <div id="app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+    <div class="modal-sheet glass-surface">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="app-modal-title" class="modal-title">Aktion</h2>
+        <button type="button" class="btn-icon-close" data-close-modal="app-modal" aria-label="Schliessen">✕</button>
+      </div>
+      <div id="app-modal-body" class="modal-body"></div>
+      <div id="app-modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Globale Toast-Benachrichtigungen -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- Zero-CDN lokale Skripte -->
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script src="./vendor/qrcode/qrcode.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
