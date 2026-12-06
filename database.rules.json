@@ -5,11 +5,10 @@
     "rooms": {
       "$roomId": {
         ".read": "auth != null",
-        ".write": false,
+        ".write": "auth != null && !data.exists()",
         "meta": {
           ".read": "auth != null",
           ".write": "auth != null",
-          ".validate": "newData.hasChildren(['createdAt'])",
           "createdAt": { ".validate": "newData.isNumber()" },
           "updatedAt": { ".validate": "newData.isNumber()" },
           "label": { ".validate": "newData.isString() && newData.val().length <= 120" },
@@ -17,8 +16,8 @@
         },
         "users": {
           "$uid": {
-            ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $roomId + '/users/' + auth.uid + '/role').val() === 'host' || newData.child('isSimulated').val() === true)",
-            ".validate": "newData.hasChildren(['uid', 'displayName', 'routeId', 'intent', 'role']) && !newData.hasChild('gpsLat') && !newData.hasChild('gpsLng') && !newData.hasChild('liveLocation')",
+            ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $roomId + '/users/' + auth.uid + '/role').val() === 'host' || newData.child('isSimulated').val() === true || newData.child('isSeed').val() === true)",
+            ".validate": "newData.val() === null || (newData.hasChildren(['uid', 'displayName', 'routeId', 'intent', 'role']) && !newData.hasChild('gpsLat') && !newData.hasChild('gpsLng') && !newData.hasChild('liveLocation'))",
             "uid": { ".validate": "newData.isString() && newData.val() === $uid" },
             "displayName": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
             "studyProgram": { ".validate": "newData.isString() && newData.val().length <= 60" },
@@ -34,7 +33,7 @@
         "checkins": {
           "$trainId": {
             "$uid": {
-              ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $roomId + '/users/' + auth.uid + '/role').val() === 'host' || newData.child('isSimulated').val() === true)",
+              ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $roomId + '/users/' + auth.uid + '/role').val() === 'host' || newData.child('isSimulated').val() === true || !data.exists())",
               ".validate": "newData.val() === null || (newData.hasChildren(['uid', 'trainId', 'routeId', 'intent', 'updatedAt']) && !newData.hasChild('gpsLat') && !newData.hasChild('gpsLng'))",
               "uid": { ".validate": "newData.isString() && newData.val() === $uid" },
               "intent": { ".validate": "newData.isString() && (newData.val() === 'lernen' || newData.val() === 'reden' || newData.val() === 'mitfahren')" },
@@ -51,7 +50,7 @@
             ".write": "auth != null",
             ".validate": "newData.val() === null || (newData.hasChildren(['id', 'channelId', 'authorId', 'authorName', 'text', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 600)",
             "authorId": {
-              ".validate": "newData.isString() && (newData.val() === auth.uid || newData.val() === 'ai-bridge-bot' || data.exists())"
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
             },
             "isAi": { ".validate": "newData.isBoolean()" },
             "aiDisclosure": { ".validate": "newData.isString() && newData.val().length <= 160" }
