@@ -1,6 +1,10 @@
 /**
- * Campus Commuters – Animierte Leaflet-Korridorkarte
- * Reduzierte Schweiz-GeoJSON, BAV-Schienennetz, animierte Zug-Marker mit Richtungspfeil & Absichts-Ring
+ * Campus Commuters â€“ Animierte Korridorkarte (Leaflet + automatischer Zero-Dependency SVG-Fallback)
+ *
+ * - Wenn vendor/leaflet/leaflet.js geladen ist: volle Leaflet-Karte mit CH-GeoJSON, BAV-Schienennetz,
+ *   Basiskarte, ResizeObserver und animierten Zug-Markern (Richtungspfeil + Initialen-Bubbles / Absichts-Ring).
+ * - Wenn Leaflet fehlt oder blockiert ist: automatischer, identisch animierter SVG-Korridor-Renderer,
+ *   sodass die Karte sowohl normal als auch im Beamer-Modus garantiert immer sichtbar ist.
  */
 
 import { DEFAULT_TRAINS, INTENTS, ROUTES } from './config.js';
@@ -141,7 +145,7 @@ function buildTrainMarkerHtml(train, pos, members, isDark) {
         box-shadow:0 4px 12px rgba(0,0,0,0.26);
         font-size:11px; font-weight:800; white-space:nowrap;
       ">
-        <span style="display:inline-block; transform:rotate(${Math.round(pos.bearingDeg)}deg); line-height:1; color:#0f5c32;">▲</span>
+        <span style="display:inline-block; transform:rotate(${Math.round(pos.bearingDeg)}deg); line-height:1; color:#0f5c32;">â–²</span>
         <span>${escapeHtml(train.line)}</span>
         ${pos.delayMin > 0 ? `<span style="color:#d9534f;">+${pos.delayMin}'</span>` : ''}
       </div>
@@ -168,17 +172,17 @@ function buildTrainPopupHtml(train, pos, members) {
   return `
     <div style="min-width:210px; font-family:Inter, sans-serif;">
       <div style="font-weight:800; color:#0f5c32; font-size:13px;">
-        🚆 ${escapeHtml(train.line)} · ${escapeHtml(train.from)} → ${escapeHtml(train.to)}
+        ðŸš† ${escapeHtml(train.line)} Â· ${escapeHtml(train.from)} â†’ ${escapeHtml(train.to)}
       </div>
       <div style="font-size:11px; color:#52635a; margin:2px 0 6px;">
-        Abfahrt ${escapeHtml(train.departure)} · Nächster Halt: <strong>${escapeHtml(pos.nextStop?.name || train.to)}</strong> (${pos.minsToNext} Min.) · ${pos.progressPct}%
+        Abfahrt ${escapeHtml(train.departure)} Â· NÃ¤chster Halt: <strong>${escapeHtml(pos.nextStop?.name || train.to)}</strong> (${pos.minsToNext} Min.) Â· ${pos.progressPct}%
       </div>
       <div style="margin-bottom:6px;">
         ${listHtml || '<div style="font-size:12px; color:#666;">Keine sichtbaren Profile im aktuellen Filter.</div>'}
       </div>
-      ${anonCount > 0 ? `<div style="font-size:11px; color:#544a39; background:#f2eadc; padding:4px 7px; border-radius:8px; margin-bottom:5px;">🎧 +${anonCount} anonym («Nur mitfahren»)</div>` : ''}
+      ${anonCount > 0 ? `<div style="font-size:11px; color:#544a39; background:#f2eadc; padding:4px 7px; border-radius:8px; margin-bottom:5px;">ðŸŽ§ +${anonCount} anonym (Â«Nur mitfahrenÂ»)</div>` : ''}
       <div style="font-size:10px; color:#7c8c83;">
-        ${realCount} Live · ${demoCount} Demo (Art. 50 KI-VO analog) · 🔒 Fahrplanbasiert
+        ${realCount} Live Â· ${demoCount} Demo (Art. 50 KI-VO analog) Â· ðŸ”’ Fahrplanbasiert
       </div>
     </div>
   `;
@@ -218,21 +222,215 @@ function resolveTrainMembers(train, pos, snapshot, filters) {
   return combined;
 }
 
+/* ==========================================================================
+   Zero-Dependency SVG-Korridorkarte (Fallback, wenn vendor/leaflet fehlt)
+   ========================================================================== */
+
+const SVG_BOUNDS = {
+  pilot: { minLng: 8.42, maxLng: 9.52, minLat: 47.28, maxLat: 47.58 },
+  overview: { minLng: 8.20, maxLng: 9.85, minLat: 46.78, maxLat: 47.76 }
+};
+
+function renderSvgFallbackMap(inst) {
+  const { container, dark, filters, snapshot, preset } = inst;
+  if (!container) return;
+
+  const b = SVG_BOUNDS[preset || 'overview'] || SVG_BOUNDS.overview;
+  const W = 900;
+  const H = 560;
+  const proj = (lat, lng) => ({
+    x: ((lng - b.minLng) / (b.maxLng - b.minLng)) * W,
+    y: H - ((lat - b.minLat) / (b.maxLat - b.minLat)) * H
+  });
+
+  const bg = dark ? '#101d16' : '#ede7db';
+  const gridCol = dark ? 'rgba(255,255,255,0.05)' : 'rgba(23,36,29,0.06)';
+  const landFill = dark ? '#172b21' : '#e2dac9';
+  const landStroke = dark ? '#2d5943' : '#b7ad9a';
+
+  // CH-Polygon projizieren
+  const chCoords = (cachedSwitzerlandGeoJson || CH_FALLBACK_GEOJSON).features[0]?.geometry?.coordinates?.[0] || [];
+  const chPoints = chCoords.map(([lng, lat]) => {
+    const p = proj(lat, lng);
+    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  }).join(' ');
+
+  // Korridore
+  const routeLines = filters.railNetwork
+    ? ROUTES.map((r) => {
+        const pts = r.stops.map((s) => {
+          const p = proj(s.lat, s.lng);
+          return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }).join(' ');
+        const stroke = r.isPilot ? '#0f5c32' : '#7ba7b3';
+        const width = r.isPilot ? 6 : 3.5;
+        const dash = r.isPilot ? '' : 'stroke-dasharray="9 7"';
+        return `<polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${dash} opacity="${r.isPilot ? 0.95 : 0.78}" />`;
+      }).join('')
+    : '';
+
+  // BahnhÃ¶fe
+  const seen = new Set();
+  const stopsSvg = ROUTES.flatMap((r) => r.stops).filter((s) => {
+    if (seen.has(s.name)) return false;
+    seen.add(s.name);
+    return true;
+  }).map((s) => {
+    const p = proj(s.lat, s.lng);
+    const isHsg = s.name === 'St. Gallen';
+    const textCol = dark ? '#e7f0eb' : '#17241d';
+    const labelBg = dark ? 'rgba(11,20,16,0.78)' : 'rgba(255,255,255,0.82)';
+    return `
+      <g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">
+        <circle r="${isHsg ? 8.5 : 5}" fill="${isHsg ? '#0f5c32' : (dark ? '#e3d9c6' : '#17241d')}" stroke="#ffffff" stroke-width="2.5" />
+        <rect x="10" y="-12" width="${Math.max(58, (s.name.length + (isHsg ? 6 : 0)) * 6.8)}" height="20" rx="6" fill="${labelBg}" />
+        <text x="16" y="2" font-size="11.5" font-weight="${isHsg ? 800 : 650}" fill="${textCol}" font-family="Inter, sans-serif">
+          ${escapeHtml(isHsg ? 'ðŸŽ“ St. Gallen (HSG)' : s.name)}
+        </text>
+      </g>
+    `;
+  }).join('');
+
+  // Animierte ZÃ¼ge
+  const nowMs = getSimulatedNowMs();
+  const trainsSvg = DEFAULT_TRAINS.map((train) => {
+    const pos = computeTrainPosition(train, nowMs);
+    const members = resolveTrainMembers(train, pos, snapshot, filters);
+    if (filters.membersOnly && members.length === 0) return '';
+
+    const p = proj(pos.lat, pos.lng);
+    const total = members.length;
+    const visible = members.filter((m) => m.visible !== false && m.intent !== 'mitfahren');
+    const anonCount = total - visible.length;
+    const pillBg = dark ? '#0b1410' : '#ffffff';
+    const pillText = dark ? '#f3f6f4' : '#17241d';
+    const borderCol = train.isRitualTrain ? '#0f5c32' : '#7ba7b3';
+
+    let badgeCluster = '';
+    if (total >= 5) {
+      const counts = {
+        lernen: members.filter((m) => m.intent === 'lernen').length,
+        reden: members.filter((m) => m.intent === 'reden').length,
+        mitfahren: anonCount
+      };
+      const r = 15;
+      const c = 2 * Math.PI * r;
+      let off = 0;
+      const segs = [
+        { val: counts.lernen, color: INTENTS.lernen.color },
+        { val: counts.reden, color: INTENTS.reden.color },
+        { val: counts.mitfahren, color: INTENTS.mitfahren.color }
+      ].filter((s) => s.val > 0).map((s) => {
+        const len = (s.val / total) * c;
+        const el = `<circle cx="0" cy="-28" r="${r}" fill="none" stroke="${s.color}" stroke-width="4.5" stroke-dasharray="${len.toFixed(1)} ${(c - len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 0 -28)" />`;
+        off += len;
+        return el;
+      }).join('');
+      badgeCluster = `
+        <circle cx="0" cy="-28" r="13" fill="#17241d" />
+        ${segs}
+        <text x="0" y="-24" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Inter, sans-serif">${total}</text>
+      `;
+    } else if (total > 0) {
+      const items = visible.slice(0, 3).map((m, idx) => {
+        const cx = (idx - (Math.min(3, visible.length) - 1) / 2) * 18;
+        const fill = m.intent === 'lernen' ? INTENTS.lernen.color : INTENTS.reden.color;
+        return `
+          <circle cx="${cx}" cy="-26" r="10.5" fill="${fill}" stroke="#ffffff" stroke-width="2" />
+          <text x="${cx}" y="-22.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">${escapeHtml(initials(m.displayName))}</text>
+        `;
+      }).join('');
+      const anonBadge = anonCount > 0 ? `
+        <circle cx="${visible.length ? 24 : 0}" cy="-26" r="10.5" fill="#8f8470" stroke="#ffffff" stroke-width="2" />
+        <text x="${visible.length ? 24 : 0}" y="-22.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">+${anonCount}</text>
+      ` : '';
+      badgeCluster = items + anonBadge;
+    }
+
+    return `
+      <g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">
+        ${badgeCluster}
+        <rect x="-32" y="-11" width="64" height="22" rx="11" fill="${pillBg}" stroke="${borderCol}" stroke-width="2.2" />
+        <g transform="translate(-19, 0) rotate(${Math.round(pos.bearingDeg)})">
+          <polygon points="0,-5 4.5,4 -4.5,4" fill="#179b52" />
+        </g>
+        <text x="6" y="4" text-anchor="middle" font-size="11" font-weight="800" fill="${pillText}" font-family="Inter, sans-serif">${escapeHtml(train.line)}</text>
+      </g>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block; background:${bg};">
+      <defs>
+        <pattern id="cc-grid-${inst.elementId}" width="45" height="45" patternUnits="userSpaceOnUse">
+          <path d="M 45 0 L 0 0 0 45" fill="none" stroke="${gridCol}" stroke-width="1" />
+        </pattern>
+      </defs>
+      <rect width="${W}" height="${H}" fill="url(#cc-grid-${inst.elementId})" />
+      <polygon points="${chPoints}" fill="${landFill}" stroke="${landStroke}" stroke-width="2" />
+      ${routeLines}
+      ${stopsSvg}
+      ${trainsSvg}
+    </svg>
+  `;
+}
+
+/* ==========================================================================
+   Ã–ffentliche API (Leaflet mit automatischem SVG-Fallback)
+   ========================================================================== */
+
 export async function initMap(elementId, { dark = false, filters = null, snapshot = null } = {}) {
   const container = document.getElementById(elementId);
-  if (!container || typeof window.L === 'undefined') return null;
+  if (!container) return null;
 
   const existing = instances.get(elementId);
   if (existing && existing.container === container) {
     existing.snapshot = snapshot || existing.snapshot;
     if (filters) existing.filters = { ...existing.filters, ...filters };
-    existing.map.invalidateSize();
-    refreshMapLayers(existing);
+    if (existing.mode === 'leaflet' && existing.map) {
+      existing.map.invalidateSize();
+      refreshLeafletLayers(existing);
+    } else if (existing.mode === 'svg') {
+      renderSvgFallbackMap(existing);
+    }
     return existing;
   }
 
   if (existing) {
     destroyMap(elementId);
+  }
+
+  const mergedFilters = {
+    membersOnly: false,
+    demoCommuters: true,
+    railNetwork: true,
+    ...(filters || {})
+  };
+
+  // Modus A: Zero-Dependency SVG-Korridorkarte, falls Leaflet (vendor/leaflet/leaflet.js) nicht geladen ist
+  if (typeof window.L === 'undefined') {
+    const inst = {
+      elementId,
+      container,
+      mode: 'svg',
+      dark,
+      preset: dark ? 'pilot' : 'overview',
+      filters: mergedFilters,
+      snapshot,
+      timer: null
+    };
+    instances.set(elementId, inst);
+    loadSwitzerlandGeoJson().then(() => renderSvgFallbackMap(inst));
+    renderSvgFallbackMap(inst);
+    inst.timer = setInterval(() => renderSvgFallbackMap(inst), isTimeLapseRunning() ? 450 : 1200);
+    return inst;
+  }
+
+  // Modus B: Volle Leaflet-Karte
+  // Schutz gegen bereits initialisierten Leaflet-Container
+  if (container._leaflet_id) {
+    container._leaflet_id = null;
+    container.innerHTML = '';
   }
 
   const L = window.L;
@@ -242,62 +440,82 @@ export async function initMap(elementId, { dark = false, filters = null, snapsho
     preferCanvas: true
   }).setView([47.43, 8.95], 10);
 
+  // Dezente Grundkarte (online) + CH-GeoJSON-Silhouette (offline-sicher)
+  const baseTileUrl = dark
+    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+  const baseTileLayer = L.tileLayer(baseTileUrl, {
+    maxZoom: 18,
+    minZoom: 7,
+    opacity: dark ? 0.65 : 0.78,
+    attribution: 'Â© OpenStreetMap Â· Â© CARTO'
+  }).addTo(map);
+
   const chGeoLayer = L.layerGroup().addTo(map);
   const bavRailLayer = L.tileLayer(
     'https://wmts.geo.admin.ch/1.0.0/ch.bav.schienennetz/default/current/3857/{z}/{x}/{y}.png',
     {
       maxZoom: 16,
       minZoom: 7,
-      opacity: dark ? 0.55 : 0.72,
-      attribution: '© swisstopo / BAV Schienennetz'
+      opacity: dark ? 0.5 : 0.65,
+      attribution: 'Â© swisstopo / BAV'
     }
   );
   const corridorLayer = L.layerGroup().addTo(map);
   const stopsLayer = L.layerGroup().addTo(map);
   const trainsLayer = L.layerGroup().addTo(map);
 
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => {
+      try { map.invalidateSize(); } catch {}
+    });
+    resizeObserver.observe(container);
+  }
+
   const inst = {
     elementId,
     container,
+    mode: 'leaflet',
     map,
     dark,
-    filters: {
-      membersOnly: false,
-      demoCommuters: true,
-      railNetwork: true,
-      ...(filters || {})
-    },
+    filters: mergedFilters,
     snapshot,
-    layers: { chGeoLayer, bavRailLayer, corridorLayer, stopsLayer, trainsLayer },
+    layers: { baseTileLayer, chGeoLayer, bavRailLayer, corridorLayer, stopsLayer, trainsLayer },
     trainMarkers: new Map(),
+    resizeObserver,
     timer: null
   };
 
   instances.set(elementId, inst);
 
-  const geo = await loadSwitzerlandGeoJson();
-  L.geoJSON(geo, {
-    style: {
-      color: dark ? '#2d5943' : '#9fb0a6',
-      weight: 1.5,
-      fillColor: dark ? '#13241b' : '#ebe5d8',
-      fillOpacity: 0.92
-    }
-  }).addTo(chGeoLayer);
-
   if (inst.filters.railNetwork) {
     bavRailLayer.addTo(map);
   }
   drawRoutesAndStops(inst);
+  refreshLeafletLayers(inst);
 
-  refreshMapLayers(inst);
+  // GeoJSON asynchron nachladen (blockiert initiales Rendern nicht)
+  loadSwitzerlandGeoJson().then((geo) => {
+    if (!instances.has(elementId)) return;
+    L.geoJSON(geo, {
+      style: {
+        color: dark ? '#2d5943' : '#7b8f83',
+        weight: 1.5,
+        fillColor: dark ? '#13241b' : '#ebe5d8',
+        fillOpacity: 0.28
+      }
+    }).addTo(chGeoLayer);
+  });
+
   inst.timer = setInterval(() => {
-    refreshMapLayers(inst);
+    refreshLeafletLayers(inst);
   }, isTimeLapseRunning() ? 450 : 1200);
 
   enrichHubPopups(inst);
 
-  setTimeout(() => map.invalidateSize(), 120);
+  setTimeout(() => map.invalidateSize(), 150);
+  setTimeout(() => map.invalidateSize(), 500);
   return inst;
 }
 
@@ -329,7 +547,7 @@ function drawRoutesAndStops(inst) {
         fillColor: isCampusHub ? '#0f5c32' : (inst.dark ? '#e3d9c6' : '#17241d'),
         fillOpacity: 1
       });
-      marker.bindTooltip(isCampusHub ? '🎓 St. Gallen (HSG)' : s.name, {
+      marker.bindTooltip(isCampusHub ? 'ðŸŽ“ St. Gallen (HSG)' : s.name, {
         direction: 'top',
         offset: [0, -6]
       });
@@ -342,16 +560,17 @@ function drawRoutesAndStops(inst) {
 async function enrichHubPopups(inst) {
   try {
     const hubs = await fetchNetworkHubs();
+    if (!instances.has(inst.elementId)) return;
     const byName = new Map(hubs.map((h) => [h.station, h]));
     inst.layers.stopsLayer.eachLayer((layer) => {
       const hub = byName.get(layer._stationName);
       if (!hub) return;
       const rows = (hub.departures || []).slice(0, 3).map((d) =>
-        `<div style="font-size:11px;"><strong>${escapeHtml(d.departure)}</strong> ${escapeHtml(d.line)} → ${escapeHtml(d.to)} ${d.delayMin > 0 ? `<span style="color:#c94038;">+${d.delayMin}'</span>` : ''}</div>`
+        `<div style="font-size:11px;"><strong>${escapeHtml(d.departure)}</strong> ${escapeHtml(d.line)} â†’ ${escapeHtml(d.to)} ${d.delayMin > 0 ? `<span style="color:#c94038;">+${d.delayMin}'</span>` : ''}</div>`
       ).join('');
       layer.bindPopup(`
         <div style="font-family:Inter, sans-serif; min-width:170px;">
-          <strong style="color:#0f5c32;">🚉 ${escapeHtml(hub.station)}</strong>
+          <strong style="color:#0f5c32;">ðŸš‰ ${escapeHtml(hub.station)}</strong>
           <div style="margin-top:4px;">${rows || '<small>Keine aktuellen Abfahrten</small>'}</div>
         </div>
       `);
@@ -361,7 +580,7 @@ async function enrichHubPopups(inst) {
   }
 }
 
-function refreshMapLayers(inst) {
+function refreshLeafletLayers(inst) {
   if (!inst || !inst.map || typeof window.L === 'undefined') return;
   const L = window.L;
   const nowMs = getSimulatedNowMs();
@@ -415,20 +634,35 @@ export function updateMapState(elementId, snapshot, filters = null) {
   if (!inst) return;
   inst.snapshot = snapshot;
   if (filters) inst.filters = { ...inst.filters, ...filters };
-  refreshMapLayers(inst);
+  if (inst.mode === 'leaflet') {
+    refreshLeafletLayers(inst);
+  } else {
+    renderSvgFallbackMap(inst);
+  }
 }
 
 export function setMapFilters(elementId, filters) {
   const inst = instances.get(elementId);
   if (!inst) return;
   inst.filters = { ...inst.filters, ...filters };
-  refreshMapLayers(inst);
+  if (inst.mode === 'leaflet') {
+    refreshLeafletLayers(inst);
+  } else {
+    renderSvgFallbackMap(inst);
+  }
 }
 
 export function focusMapView(elementId, preset = 'pilot') {
   const inst = instances.get(elementId);
-  if (!inst || !inst.map) return;
+  if (!inst) return;
 
+  if (inst.mode === 'svg') {
+    inst.preset = preset;
+    renderSvgFallbackMap(inst);
+    return;
+  }
+
+  if (!inst.map) return;
   if (preset === 'overview') {
     inst.map.flyTo([47.34, 9.05], 9, { duration: 0.7 });
   } else {
@@ -440,10 +674,11 @@ export function destroyMap(elementId) {
   const inst = instances.get(elementId);
   if (!inst) return;
   if (inst.timer) clearInterval(inst.timer);
-  try {
-    inst.map.remove();
-  } catch {
-    // Ignorieren
+  if (inst.resizeObserver) {
+    try { inst.resizeObserver.disconnect(); } catch {}
+  }
+  if (inst.mode === 'leaflet' && inst.map) {
+    try { inst.map.remove(); } catch {}
   }
   instances.delete(elementId);
 }
