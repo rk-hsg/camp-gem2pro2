@@ -1,9 +1,9 @@
-/**
- * Campus Commuters â€“ Dual-Backend Store (Vanilla ES Module)
+﻿/**
+ * Campus Commuters – Dual-Backend Store (Vanilla ES Module)
  *
- * 1. PrimÃ¤r: Firebase Realtime Database mit anonymer Authentifizierung (signInAnonymously).
- *    LÃ¤dt lokal aus vendor/firebase/ und fÃ¤llt bei unpatched Sub-Imports oder fehlenden
- *    vendor-Dateien automatisch auf die konsistenten offiziellen gstatic-ESM-Module zurÃ¼ck.
+ * 1. Primär: Firebase Realtime Database mit anonymer Authentifizierung (signInAnonymously).
+ *    Lädt lokal aus vendor/firebase/ und fällt bei unpatched Sub-Imports oder fehlenden
+ *    vendor-Dateien automatisch auf die konsistenten offiziellen gstatic-ESM-Module zurück.
  * 2. Fallback: localStorage + BroadcastChannel, falls FIREBASE_CONFIG leer ist.
  */
 
@@ -49,7 +49,7 @@ export function createSeedRoomState(roomId) {
       studyProgram: 'MBI / MACFin / MUG (Master)',
       semester: 7,
       routeId: 'zh-sg',
-      boardingStation: 'ZÃ¼rich HB',
+      boardingStation: 'Zürich HB',
       commuteDays: ['Mo', 'Di', 'Do'],
       outboundTime: '07:07',
       returnTime: '16:53',
@@ -103,7 +103,7 @@ export function createSeedRoomState(roomId) {
       studyProgram: 'BIA (International Affairs)',
       semester: 3,
       routeId: 'zh-sg',
-      boardingStation: 'ZÃ¼rich HB',
+      boardingStation: 'Zürich HB',
       commuteDays: ['Mo', 'Di', 'Fr'],
       outboundTime: '07:07',
       returnTime: '17:38',
@@ -130,7 +130,7 @@ export function createSeedRoomState(roomId) {
       studyProgram: 'BWL (Bachelor)',
       semester: 3,
       routeId: 'zh-sg',
-      boardingStation: 'ZÃ¼rich HB',
+      boardingStation: 'Zürich HB',
       commuteDays: ['Di', 'Mi', 'Do'],
       outboundTime: '07:07',
       returnTime: '16:53',
@@ -189,7 +189,7 @@ export function createSeedRoomState(roomId) {
         intent: 'lernen',
         wagon: 'Wagen 7, Oberdeck',
         topic: 'Corporate Finance',
-        boardingStation: 'ZÃ¼rich HB',
+        boardingStation: 'Zürich HB',
         visible: true,
         isSeed: true,
         updatedAt: now - 18 * min
@@ -213,7 +213,7 @@ export function createSeedRoomState(roomId) {
         intent: 'reden',
         wagon: 'Wagen 7, Oberdeck',
         topic: '3. Semester Austausch',
-        boardingStation: 'ZÃ¼rich HB',
+        boardingStation: 'Zürich HB',
         visible: true,
         isSeed: true,
         updatedAt: now - 11 * min
@@ -225,7 +225,7 @@ export function createSeedRoomState(roomId) {
         intent: 'mitfahren',
         wagon: 'Wagen 7, Oberdeck',
         topic: '',
-        boardingStation: 'ZÃ¼rich HB',
+        boardingStation: 'Zürich HB',
         visible: false,
         isSeed: true,
         updatedAt: now - 9 * min
@@ -252,12 +252,12 @@ export function createSeedRoomState(roomId) {
       id: 'ritual_zh_sg_lernzug',
       routeId: 'zh-sg',
       trainId: 'ic1-0707-zh-sg',
-      title: 'Fester Lernzug Â· Dienstag 07:07',
-      schedule: 'Jeden Dienstag Â· 07:07 ab ZÃ¼rich HB',
+      title: 'Fester Lernzug · Dienstag 07:07',
+      schedule: 'Jeden Dienstag · 07:07 ab Zürich HB',
       wagon: 'Wagen 7, Oberdeck',
       hostUid: 'seed_mara',
       hostName: 'Mara K.',
-      description: 'Ruhig lernen, 10 Min. Kaffeepause in Wil. Einsteigen in ZÃ¼rich HB oder Winterthur â€“ KopfhÃ¶rer vÃ¶llig okay.',
+      description: 'Ruhig lernen, 10 Min. Kaffeepause in Wil. Einsteigen in Zürich HB oder Winterthur – Kopfhörer völlig okay.',
       participants: {
         seed_mara: now - 7 * 24 * 60 * min,
         seed_jonas: now - 5 * 24 * 60 * min,
@@ -269,12 +269,12 @@ export function createSeedRoomState(roomId) {
       id: 'ritual_rj_sg_vae',
       routeId: 'rj-sg',
       trainId: 'vae-0726-rj-sg',
-      title: 'Voralpen-Lernrunde Â· Donnerstag 07:26',
-      schedule: 'Jeden Donnerstag Â· 07:26 ab Rapperswil',
+      title: 'Voralpen-Lernrunde · Donnerstag 07:26',
+      schedule: 'Jeden Donnerstag · 07:26 ab Rapperswil',
       wagon: 'Wagen 3, Bistrobereich',
       hostUid: 'seed_noah',
       hostName: 'Noah T.',
-      description: 'Gemeinsam Aufgaben lÃ¶sen bis St. Gallen. Einstieg in Rapperswil, Uznach oder Wattwil.',
+      description: 'Gemeinsam Aufgaben lösen bis St. Gallen. Einstieg in Rapperswil, Uznach oder Wattwil.',
       participants: {
         seed_noah: now - 4 * 24 * 60 * min
       }
@@ -286,11 +286,11 @@ export function createSeedRoomState(roomId) {
       id: 'event_sg_stammtisch',
       routeId: 'zh-sg',
       title: 'Pendler-Stammtisch vor dem 17:38er',
-      dateLabel: 'Do, 11. Dez Â· 17:15',
+      dateLabel: 'Do, 11. Dez · 17:15',
       location: 'Bahnhof St. Gallen, Treffpunkt Gleis 3 (Kaffee-Stand)',
       hostUid: 'seed_mara',
       hostName: 'Mara K.',
-      description: 'Kurzer Kaffee vor der RÃ¼ckfahrt. Offen fÃ¼r alle auf der Strecke â€“ ausdrÃ¼cklich auch wer sonst Â«nur mitfÃ¤hrtÂ».',
+      description: 'Kurzer Kaffee vor der Rückfahrt. Offen für alle auf der Strecke – ausdrücklich auch wer sonst «nur mitfährt».',
       rsvps: {
         seed_mara: 'going',
         seed_jonas: 'going',
@@ -309,14 +309,14 @@ export function createSeedRoomState(roomId) {
       authorId: 'seed_mara',
       authorName: 'Mara K.',
       authorRole: 'host',
-      text: 'Morgen Lernzug wie immer im 07:07er, Wagen 7 Oberdeck! Wir haben am Vierertisch noch zwei PlÃ¤tze frei. Wer kommt in Winterthur dazu?',
+      text: 'Morgen Lernzug wie immer im 07:07er, Wagen 7 Oberdeck! Wir haben am Vierertisch noch zwei Plätze frei. Wer kommt in Winterthur dazu?',
       createdAt: now - 48 * min,
       isAi: false,
       aiDisclosure: '',
       replyToId: null,
       moderationTag: 'cognitive',
       hidden: false,
-      reactions: { 'ðŸ‘': { seed_jonas: true, seed_amira: true }, 'ðŸ“š': { seed_jonas: true } }
+      reactions: { '👍': { seed_jonas: true, seed_amira: true }, '📚': { seed_jonas: true } }
     },
     'msg_seed_2': {
       id: 'msg_seed_2',
@@ -326,14 +326,14 @@ export function createSeedRoomState(roomId) {
       authorId: 'seed_jonas',
       authorName: 'Jonas S.',
       authorRole: 'regular',
-      text: 'Bin ab Winterthur (07:31) dabei! Bringe meine Statistik-ÃœbungsblÃ¤tter mit.',
+      text: 'Bin ab Winterthur (07:31) dabei! Bringe meine Statistik-Übungsblätter mit.',
       createdAt: now - 35 * min,
       isAi: false,
       aiDisclosure: '',
       replyToId: 'msg_seed_1',
       moderationTag: null,
       hidden: false,
-      reactions: { 'ðŸ™Œ': { seed_mara: true } }
+      reactions: { '🙌': { seed_mara: true } }
     },
     'msg_seed_3': {
       id: 'msg_seed_3',
@@ -360,7 +360,7 @@ export function createSeedRoomState(roomId) {
       authorId: AI_BRIDGE_POLICY.botId,
       authorName: AI_BRIDGE_POLICY.botName,
       authorRole: 'ai_bridge',
-      text: 'Ich bin eine KI-Vermittlungshilfe (Art. 50 KI-VO): @Mara K. (Streckenhost) steigt ebenfalls in ZÃ¼rich HB in Wagen 7 ein und kennt zwei weitere BIA-Pendelnde auf dieser Strecke. Ich halte mich ab hier wieder aus dem GesprÃ¤ch heraus.',
+      text: 'Ich bin eine KI-Vermittlungshilfe (Art. 50 KI-VO): @Mara K. (Streckenhost) steigt ebenfalls in Zürich HB in Wagen 7 ein und kennt zwei weitere BIA-Pendelnde auf dieser Strecke. Ich halte mich ab hier wieder aus dem Gespräch heraus.',
       createdAt: now - 19 * min,
       isAi: true,
       aiRole: 'bridge',
@@ -381,7 +381,7 @@ export function createSeedRoomState(roomId) {
       authorId: 'seed_mara',
       authorName: 'Mara K.',
       authorRole: 'host',
-      text: 'Hey Amira! Sehr gerne â€“ bis Winterthur kÃ¶nnen wir kurz plaudern, bevor die ruhige Lernphase startet. Ich winke dir am Eingang Wagen 7!',
+      text: 'Hey Amira! Sehr gerne – bis Winterthur können wir kurz plaudern, bevor die ruhige Lernphase startet. Ich winke dir am Eingang Wagen 7!',
       createdAt: now - 16 * min,
       isAi: false,
       aiDisclosure: '',
@@ -389,14 +389,14 @@ export function createSeedRoomState(roomId) {
       isM2MAfterBridge: true,
       moderationTag: 'social_integrative',
       hidden: false,
-      reactions: { 'â˜•': { seed_amira: true } }
+      reactions: { '☕': { seed_amira: true } }
     }
   };
 
   return {
     meta: {
       roomId,
-      label: `${APP_CONFIG.appName} Â· Live-Raum`,
+      label: `${APP_CONFIG.appName} · Live-Raum`,
       activeRouteId: 'zh-sg',
       createdAt: now,
       updatedAt: now
@@ -515,12 +515,12 @@ class CommunityStore {
     } catch (err) {
       firstErr = err;
       // 2. Versuch: Offizielle konsistente ESM-Module (verhindert Dual-Module-Fehler,
-      // falls vendor/firebase/ fehlt oder unpatched gstatic-Sub-Imports enthÃ¤lt)
+      // falls vendor/firebase/ fehlt oder unpatched gstatic-Sub-Imports enthält)
       try {
         conn = await this._connectWithSdkPaths(GSTATIC_FIREBASE_URLS);
       } catch (err2) {
         this.lastError = err2?.message || firstErr?.message || 'Firebase Auth/Init fehlgeschlagen';
-        console.warn('[Campus Commuters] Firebase nicht verfÃ¼gbar â€“ wechsle auf lokalen Sync:', this.lastError);
+        console.warn('[Campus Commuters] Firebase nicht verfügbar – wechsle auf lokalen Sync:', this.lastError);
         return false;
       }
     }
@@ -556,7 +556,7 @@ class CommunityStore {
         await dbMod.set(roomRef, seed);
       }
     } catch (seedErr) {
-      console.warn('[Campus Commuters] Initiales Raum-Seeding Ã¼bersprungen:', seedErr?.message || seedErr);
+      console.warn('[Campus Commuters] Initiales Raum-Seeding übersprungen:', seedErr?.message || seedErr);
     }
 
     this.unsubFirebase = dbMod.onValue(
@@ -1038,7 +1038,7 @@ class CommunityStore {
     return msg;
   }
 
-  async toggleReaction(msgId, emoji = 'ðŸ‘') {
+  async toggleReaction(msgId, emoji = '👍') {
     const msg = this.roomState.messages?.[msgId];
     if (!msg || !this.currentUid) return;
     const hasReacted = Boolean(msg.reactions?.[emoji]?.[this.currentUid]);
@@ -1060,8 +1060,8 @@ class CommunityStore {
     const match = candidates[0] || users.find((u) => u.role === 'host' && u.uid !== sourceMsg.authorId);
     const id = uid('msg_ai');
     const bridgeText = match
-      ? `KI-Vermittlung (Art. 50 KI-VO): Ich beantworte das nicht selbst, sondern hole @${match.displayName} (${match.role === 'host' ? 'Streckenhost' : 'Mitpendelnd'}, ${match.boardingStation}) dazu â€“ ihr fahrt dieselbe Strecke! Ich ziehe mich ab hier wieder aus dem GesprÃ¤ch zurÃ¼ck.`
-      : `KI-Vermittlung (Art. 50 KI-VO): Wer auf dieser Strecke kann ${sourceMsg.authorName} kurz weiterhelfen? Ich halte mich danach aus dem GesprÃ¤ch heraus.`;
+      ? `KI-Vermittlung (Art. 50 KI-VO): Ich beantworte das nicht selbst, sondern hole @${match.displayName} (${match.role === 'host' ? 'Streckenhost' : 'Mitpendelnd'}, ${match.boardingStation}) dazu – ihr fahrt dieselbe Strecke! Ich ziehe mich ab hier wieder aus dem Gespräch zurück.`
+      : `KI-Vermittlung (Art. 50 KI-VO): Wer auf dieser Strecke kann ${sourceMsg.authorName} kurz weiterhelfen? Ich halte mich danach aus dem Gespräch heraus.`;
 
     const aiMsg = {
       id,
@@ -1119,7 +1119,7 @@ class CommunityStore {
     if (action === 'hide') {
       await this._writePath(`messages/${msgId}/hidden`, true);
       await this._writePath(`messages/${msgId}/moderationNote`, sanitizeText(
-        customNote || 'Verborgener Beitrag wegen Netiquette-Verstoss. Einspruch an Streckenhosts mÃ¶glich.',
+        customNote || 'Verborgener Beitrag wegen Netiquette-Verstoss. Einspruch an Streckenhosts möglich.',
         240
       ));
     } else {
@@ -1222,7 +1222,7 @@ class CommunityStore {
         intent: fullUser.intent || 'lernen',
         wagon: 'Wagen 7, Oberdeck',
         topic: fullUser.topic || '',
-        boardingStation: fullUser.boardingStation || 'ZÃ¼rich HB',
+        boardingStation: fullUser.boardingStation || 'Zürich HB',
         visible: fullUser.intent !== 'mitfahren',
         isSimulated: true,
         updatedAt: Date.now()

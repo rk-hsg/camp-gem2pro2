@@ -1,10 +1,15 @@
-/**
- * Campus Commuters â€“ Animierte Korridorkarte (Leaflet + automatischer Zero-Dependency SVG-Fallback)
+﻿/**
+ * Campus Commuters – Interaktive Schweizer Bahn- & Pendlerkarte (swisstopo / BAV)
  *
- * - Wenn vendor/leaflet/leaflet.js geladen ist: volle Leaflet-Karte mit CH-GeoJSON, BAV-Schienennetz,
- *   Basiskarte, ResizeObserver und animierten Zug-Markern (Richtungspfeil + Initialen-Bubbles / Absichts-Ring).
- * - Wenn Leaflet fehlt oder blockiert ist: automatischer, identisch animierter SVG-Korridor-Renderer,
- *   sodass die Karte sowohl normal als auch im Beamer-Modus garantiert immer sichtbar ist.
+ * Kartenmaterial vom Bund (geo.admin.ch, kostenlos & ohne API-Key):
+ *  - Landeskarte farbig (ch.swisstopo.pixelkarte-farbe): offizielle Schweizer Karte inkl. Bahnlinien
+ *  - Landeskarte grau (ch.swisstopo.pixelkarte-grau): ruhige Variante mit maximalem Marker-Kontrast
+ *  - BAV Schienennetz (ch.bav.schienennetz): hebt das gesamte Schweizer Schienennetz klar hervor
+ *
+ * Zoom & Bedienung:
+ *  - Volles Zoomen per Mausrad, Pinch-to-Zoom, Doppelklick sowie + / − Buttons.
+ *  - Lädt Leaflet zuerst lokal (vendor/leaflet/). Fehlt der Ordner auf GitHub, wird Leaflet 1.9.4
+ *    automatisch nachgeladen; erst bei komplettem Offline-Ausfall greift die zoombare SVG-Karte.
  */
 
 import { DEFAULT_TRAINS, INTENTS, ROUTES } from './config.js';
@@ -14,6 +19,29 @@ import { avatarColor, escapeHtml, initials } from './util.js';
 
 const instances = new Map();
 let cachedSwitzerlandGeoJson = null;
+let leafletLoadPromise = null;
+
+// Offizielle WMTS-Kartenkacheln des Bundes (swisstopo / BAV, EPSG:3857)
+const SWISSTOPO_LAYERS = Object.freeze({
+  farbe: {
+    url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg',
+    attribution: '© swisstopo (Bund)',
+    maxZoom: 17,
+    minZoom: 7
+  },
+  grau: {
+    url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg',
+    attribution: '© swisstopo (Bund)',
+    maxZoom: 17,
+    minZoom: 7
+  },
+  bavRail: {
+    url: 'https://wmts.geo.admin.ch/1.0.0/ch.bav.schienennetz/default/current/3857/{z}/{x}/{y}.png',
+    attribution: '© BAV Schienennetz',
+    maxZoom: 17,
+    minZoom: 7
+  }
+});
 
 const CH_FALLBACK_GEOJSON = {
   type: 'FeatureCollection',
@@ -35,6 +63,43 @@ const CH_FALLBACK_GEOJSON = {
     }
   ]
 };
+
+/**
+ * Stellt sicher, dass Leaflet verfügbar ist:
+ * 1. Nutzt sofort window.L, falls vendor/leaflet/leaflet.js vorhanden ist.
+ * 2. Lädt andernfalls Leaflet 1.9.4 automatisch (CSS + JS) nach, damit Zoom & swisstopo funktionieren.
+ */
+function ensureLeafletLoaded() {
+  if (typeof window.L !== 'undefined') return Promise.resolve(true);
+  if (leafletLoadPromise) return leafletLoadPromise;
+
+  leafletLoadPromise = new Promise((resolve) => {
+    // Leaflet CSS nachladen
+    if (!document.querySelector('link[data-cc-leaflet-css]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.setAttribute('data-cc-leaflet-css', '1');
+      document.head.appendChild(link);
+    }
+
+    const loadScript = (src, onFail) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.charset = 'UTF-8';
+      s.async = true;
+      s.onload = () => resolve(typeof window.L !== 'undefined');
+      s.onerror = () => (onFail ? onFail() : resolve(false));
+      document.head.appendChild(s);
+    };
+
+    loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', () => {
+      loadScript('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js', () => resolve(false));
+    });
+  });
+
+  return leafletLoadPromise;
+}
 
 async function loadSwitzerlandGeoJson() {
   if (cachedSwitzerlandGeoJson) return cachedSwitzerlandGeoJson;
@@ -79,10 +144,10 @@ function buildIntentRingSvg(counts, total) {
     .join('');
 
   return `
-    <div style="position:relative; width:44px; height:44px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.3));">
+    <div style="position:relative; width:44px; height:44px; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.32));">
       <svg width="44" height="44" viewBox="0 0 44 44">
         <circle cx="22" cy="22" r="16" fill="#17241d" />
-        <circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="5" />
+        <circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5" />
         ${circles}
       </svg>
       <span style="position:absolute; color:#fff; font-weight:800; font-size:12px;">${total}</span>
@@ -113,7 +178,7 @@ function buildTrainMarkerHtml(train, pos, members, isDark) {
           width:24px; height:24px; border-radius:50%;
           background:${bg}; color:#fff; font-size:10px; font-weight:800;
           border:2px solid #fff; margin-left:${idx === 0 ? '0' : '-7px'};
-          box-shadow:0 2px 5px rgba(0,0,0,0.28);
+          box-shadow:0 2px 5px rgba(0,0,0,0.3);
         ">${escapeHtml(initials(m.displayName))}</span>
       `;
     }).join('');
@@ -130,9 +195,9 @@ function buildTrainMarkerHtml(train, pos, members, isDark) {
     clusterHtml = `<div style="display:flex; align-items:center;">${bubbles}${anonBubble}</div>`;
   }
 
-  const pillBg = isDark ? 'rgba(11, 20, 16, 0.92)' : 'rgba(255, 255, 255, 0.96)';
+  const pillBg = isDark ? 'rgba(11, 20, 16, 0.94)' : 'rgba(255, 255, 255, 0.96)';
   const pillColor = isDark ? '#f3f6f4' : '#17241d';
-  const borderCol = train.isRitualTrain ? '#0f5c32' : '#7ba7b3';
+  const borderCol = train.isRitualTrain ? '#0f5c32' : '#4f7d89';
 
   return `
     <div style="display:flex; flex-direction:column; align-items:center; transform:translate(-50%, -50%); pointer-events:auto;">
@@ -142,10 +207,10 @@ function buildTrainMarkerHtml(train, pos, members, isDark) {
         margin-top:3px; padding:3px 8px; border-radius:999px;
         background:${pillBg}; color:${pillColor};
         border:2px solid ${borderCol};
-        box-shadow:0 4px 12px rgba(0,0,0,0.26);
+        box-shadow:0 4px 12px rgba(0,0,0,0.28);
         font-size:11px; font-weight:800; white-space:nowrap;
       ">
-        <span style="display:inline-block; transform:rotate(${Math.round(pos.bearingDeg)}deg); line-height:1; color:#0f5c32;">â–²</span>
+        <span style="display:inline-block; transform:rotate(${Math.round(pos.bearingDeg)}deg); line-height:1; color:#0f5c32;">▲</span>
         <span>${escapeHtml(train.line)}</span>
         ${pos.delayMin > 0 ? `<span style="color:#d9534f;">+${pos.delayMin}'</span>` : ''}
       </div>
@@ -170,19 +235,19 @@ function buildTrainPopupHtml(train, pos, members) {
   `).join('');
 
   return `
-    <div style="min-width:210px; font-family:Inter, sans-serif;">
+    <div style="min-width:210px; font-family:Inter, -apple-system, sans-serif;">
       <div style="font-weight:800; color:#0f5c32; font-size:13px;">
-        ðŸš† ${escapeHtml(train.line)} Â· ${escapeHtml(train.from)} â†’ ${escapeHtml(train.to)}
+        🚆 ${escapeHtml(train.line)} · ${escapeHtml(train.from)} → ${escapeHtml(train.to)}
       </div>
       <div style="font-size:11px; color:#52635a; margin:2px 0 6px;">
-        Abfahrt ${escapeHtml(train.departure)} Â· NÃ¤chster Halt: <strong>${escapeHtml(pos.nextStop?.name || train.to)}</strong> (${pos.minsToNext} Min.) Â· ${pos.progressPct}%
+        Abfahrt ${escapeHtml(train.departure)} · Nächster Halt: <strong>${escapeHtml(pos.nextStop?.name || train.to)}</strong> (${pos.minsToNext} Min.) · ${pos.progressPct}%
       </div>
       <div style="margin-bottom:6px;">
         ${listHtml || '<div style="font-size:12px; color:#666;">Keine sichtbaren Profile im aktuellen Filter.</div>'}
       </div>
-      ${anonCount > 0 ? `<div style="font-size:11px; color:#544a39; background:#f2eadc; padding:4px 7px; border-radius:8px; margin-bottom:5px;">ðŸŽ§ +${anonCount} anonym (Â«Nur mitfahrenÂ»)</div>` : ''}
+      ${anonCount > 0 ? `<div style="font-size:11px; color:#544a39; background:#f2eadc; padding:4px 7px; border-radius:8px; margin-bottom:5px;">🎧 +${anonCount} anonym («Nur mitfahren»)</div>` : ''}
       <div style="font-size:10px; color:#7c8c83;">
-        ${realCount} Live Â· ${demoCount} Demo (Art. 50 KI-VO analog) Â· ðŸ”’ Fahrplanbasiert
+        ${realCount} Live · ${demoCount} Demo (Art. 50 KI-VO analog) · 🔒 Fahrplanbasiert
       </div>
     </div>
   `;
@@ -223,24 +288,29 @@ function resolveTrainMembers(train, pos, snapshot, filters) {
 }
 
 /* ==========================================================================
-   Zero-Dependency SVG-Korridorkarte (Fallback, wenn vendor/leaflet fehlt)
+   Zoombare Offline-SVG-Korridorkarte (Fallback nur ohne Internet & ohne vendor/leaflet)
    ========================================================================== */
 
-const SVG_BOUNDS = {
-  pilot: { minLng: 8.42, maxLng: 9.52, minLat: 47.28, maxLat: 47.58 },
-  overview: { minLng: 8.20, maxLng: 9.85, minLat: 46.78, maxLat: 47.76 }
-};
-
 function renderSvgFallbackMap(inst) {
-  const { container, dark, filters, snapshot, preset } = inst;
+  const { container, dark, filters, snapshot } = inst;
   if (!container) return;
 
-  const b = SVG_BOUNDS[preset || 'overview'] || SVG_BOUNDS.overview;
+  const zoom = inst.svgZoom || 1;
+  const cx = inst.svgCenter?.lng ?? 8.98;
+  const cy = inst.svgCenter?.lat ?? 47.42;
+  const spanLng = 1.4 / zoom;
+  const spanLat = 0.85 / zoom;
+
+  const minLng = cx - spanLng / 2;
+  const maxLng = cx + spanLng / 2;
+  const minLat = cy - spanLat / 2;
+  const maxLat = cy + spanLat / 2;
+
   const W = 900;
   const H = 560;
   const proj = (lat, lng) => ({
-    x: ((lng - b.minLng) / (b.maxLng - b.minLng)) * W,
-    y: H - ((lat - b.minLat) / (b.maxLat - b.minLat)) * H
+    x: ((lng - minLng) / (maxLng - minLng)) * W,
+    y: H - ((lat - minLat) / (maxLat - minLat)) * H
   });
 
   const bg = dark ? '#101d16' : '#ede7db';
@@ -248,14 +318,12 @@ function renderSvgFallbackMap(inst) {
   const landFill = dark ? '#172b21' : '#e2dac9';
   const landStroke = dark ? '#2d5943' : '#b7ad9a';
 
-  // CH-Polygon projizieren
   const chCoords = (cachedSwitzerlandGeoJson || CH_FALLBACK_GEOJSON).features[0]?.geometry?.coordinates?.[0] || [];
   const chPoints = chCoords.map(([lng, lat]) => {
     const p = proj(lat, lng);
     return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
   }).join(' ');
 
-  // Korridore
   const routeLines = filters.railNetwork
     ? ROUTES.map((r) => {
         const pts = r.stops.map((s) => {
@@ -269,7 +337,6 @@ function renderSvgFallbackMap(inst) {
       }).join('')
     : '';
 
-  // BahnhÃ¶fe
   const seen = new Set();
   const stopsSvg = ROUTES.flatMap((r) => r.stops).filter((s) => {
     if (seen.has(s.name)) return false;
@@ -279,19 +346,18 @@ function renderSvgFallbackMap(inst) {
     const p = proj(s.lat, s.lng);
     const isHsg = s.name === 'St. Gallen';
     const textCol = dark ? '#e7f0eb' : '#17241d';
-    const labelBg = dark ? 'rgba(11,20,16,0.78)' : 'rgba(255,255,255,0.82)';
+    const labelBg = dark ? 'rgba(11,20,16,0.78)' : 'rgba(255,255,255,0.86)';
     return `
       <g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">
         <circle r="${isHsg ? 8.5 : 5}" fill="${isHsg ? '#0f5c32' : (dark ? '#e3d9c6' : '#17241d')}" stroke="#ffffff" stroke-width="2.5" />
         <rect x="10" y="-12" width="${Math.max(58, (s.name.length + (isHsg ? 6 : 0)) * 6.8)}" height="20" rx="6" fill="${labelBg}" />
         <text x="16" y="2" font-size="11.5" font-weight="${isHsg ? 800 : 650}" fill="${textCol}" font-family="Inter, sans-serif">
-          ${escapeHtml(isHsg ? 'ðŸŽ“ St. Gallen (HSG)' : s.name)}
+          ${escapeHtml(isHsg ? '🎓 St. Gallen (HSG)' : s.name)}
         </text>
       </g>
     `;
   }).join('');
 
-  // Animierte ZÃ¼ge
   const nowMs = getSimulatedNowMs();
   const trainsSvg = DEFAULT_TRAINS.map((train) => {
     const pos = computeTrainPosition(train, nowMs);
@@ -333,11 +399,11 @@ function renderSvgFallbackMap(inst) {
       `;
     } else if (total > 0) {
       const items = visible.slice(0, 3).map((m, idx) => {
-        const cx = (idx - (Math.min(3, visible.length) - 1) / 2) * 18;
+        const cxOff = (idx - (Math.min(3, visible.length) - 1) / 2) * 18;
         const fill = m.intent === 'lernen' ? INTENTS.lernen.color : INTENTS.reden.color;
         return `
-          <circle cx="${cx}" cy="-26" r="10.5" fill="${fill}" stroke="#ffffff" stroke-width="2" />
-          <text x="${cx}" y="-22.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">${escapeHtml(initials(m.displayName))}</text>
+          <circle cx="${cxOff}" cy="-26" r="10.5" fill="${fill}" stroke="#ffffff" stroke-width="2" />
+          <text x="${cxOff}" y="-22.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">${escapeHtml(initials(m.displayName))}</text>
         `;
       }).join('');
       const anonBadge = anonCount > 0 ? `
@@ -360,7 +426,7 @@ function renderSvgFallbackMap(inst) {
   }).join('');
 
   container.innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block; background:${bg};">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" style="width:100%; height:100%; display:block; background:${bg}; cursor:grab;">
       <defs>
         <pattern id="cc-grid-${inst.elementId}" width="45" height="45" patternUnits="userSpaceOnUse">
           <path d="M 45 0 L 0 0 0 45" fill="none" stroke="${gridCol}" stroke-width="1" />
@@ -376,7 +442,7 @@ function renderSvgFallbackMap(inst) {
 }
 
 /* ==========================================================================
-   Ã–ffentliche API (Leaflet mit automatischem SVG-Fallback)
+   Öffentliche API: Leaflet + swisstopo (Bundeskarten) + BAV-Bahnnetz
    ========================================================================== */
 
 export async function initMap(elementId, { dark = false, filters = null, snapshot = null } = {}) {
@@ -404,84 +470,113 @@ export async function initMap(elementId, { dark = false, filters = null, snapsho
     membersOnly: false,
     demoCommuters: true,
     railNetwork: true,
+    mapStyle: dark ? 'grau' : 'farbe', // 'farbe' | 'grau' (swisstopo Bundeskarten)
     ...(filters || {})
   };
 
-  // Modus A: Zero-Dependency SVG-Korridorkarte, falls Leaflet (vendor/leaflet/leaflet.js) nicht geladen ist
-  if (typeof window.L === 'undefined') {
+  // Leaflet laden (zuerst lokal, bei Bedarf automatisch online)
+  const leafletReady = await ensureLeafletLoaded();
+
+  // Falls der Nutzer zwischenzeitlich die View gewechselt hat, abbrechen
+  const liveContainer = document.getElementById(elementId);
+  if (!liveContainer) return null;
+
+  // Modus A: Zoombare SVG-Karte nur wenn komplett offline und ohne vendor/leaflet
+  if (!leafletReady || typeof window.L === 'undefined') {
     const inst = {
       elementId,
-      container,
+      container: liveContainer,
       mode: 'svg',
       dark,
-      preset: dark ? 'pilot' : 'overview',
+      svgZoom: dark ? 1.35 : 1.0,
+      svgCenter: { lat: 47.42, lng: 8.98 },
       filters: mergedFilters,
       snapshot,
       timer: null
     };
     instances.set(elementId, inst);
+    liveContainer.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomMap(elementId, e.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
     loadSwitzerlandGeoJson().then(() => renderSvgFallbackMap(inst));
     renderSvgFallbackMap(inst);
     inst.timer = setInterval(() => renderSvgFallbackMap(inst), isTimeLapseRunning() ? 450 : 1200);
     return inst;
   }
 
-  // Modus B: Volle Leaflet-Karte
-  // Schutz gegen bereits initialisierten Leaflet-Container
-  if (container._leaflet_id) {
-    container._leaflet_id = null;
-    container.innerHTML = '';
+  // Modus B: Volle interaktive Leaflet-Karte mit Bundeskarten (swisstopo + BAV Schienennetz)
+  if (liveContainer._leaflet_id) {
+    liveContainer._leaflet_id = null;
+    liveContainer.innerHTML = '';
   }
 
   const L = window.L;
-  const map = L.map(container, {
-    zoomControl: !dark,
+  const map = L.map(liveContainer, {
+    zoomControl: false, // eigene gut erreichbare +/- Buttons rechts unten (keine Überdeckung durch Topbar!)
+    scrollWheelZoom: true,
+    touchZoom: true,
+    doubleClickZoom: true,
+    boxZoom: true,
+    dragging: true,
     attributionControl: !dark,
+    minZoom: 7,
+    maxZoom: 17,
     preferCanvas: true
   }).setView([47.43, 8.95], 10);
 
-  // Dezente Grundkarte (online) + CH-GeoJSON-Silhouette (offline-sicher)
-  const baseTileUrl = dark
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-  const baseTileLayer = L.tileLayer(baseTileUrl, {
-    maxZoom: 18,
-    minZoom: 7,
-    opacity: dark ? 0.65 : 0.78,
-    attribution: 'Â© OpenStreetMap Â· Â© CARTO'
-  }).addTo(map);
+  // Offizielle Schweizer Landeskarten vom Bund (swisstopo)
+  const swisstopoFarbe = L.tileLayer(SWISSTOPO_LAYERS.farbe.url, {
+    maxZoom: SWISSTOPO_LAYERS.farbe.maxZoom,
+    minZoom: SWISSTOPO_LAYERS.farbe.minZoom,
+    attribution: SWISSTOPO_LAYERS.farbe.attribution
+  });
 
-  const chGeoLayer = L.layerGroup().addTo(map);
-  const bavRailLayer = L.tileLayer(
-    'https://wmts.geo.admin.ch/1.0.0/ch.bav.schienennetz/default/current/3857/{z}/{x}/{y}.png',
-    {
-      maxZoom: 16,
-      minZoom: 7,
-      opacity: dark ? 0.5 : 0.65,
-      attribution: 'Â© swisstopo / BAV'
-    }
-  );
+  const swisstopoGrau = L.tileLayer(SWISSTOPO_LAYERS.grau.url, {
+    maxZoom: SWISSTOPO_LAYERS.grau.maxZoom,
+    minZoom: SWISSTOPO_LAYERS.grau.minZoom,
+    attribution: SWISSTOPO_LAYERS.grau.attribution
+  });
+
+  // Offizielles Schweizer Schienennetz vom Bund (BAV)
+  const bavRailLayer = L.tileLayer(SWISSTOPO_LAYERS.bavRail.url, {
+    maxZoom: SWISSTOPO_LAYERS.bavRail.maxZoom,
+    minZoom: SWISSTOPO_LAYERS.bavRail.minZoom,
+    opacity: 0.85,
+    attribution: SWISSTOPO_LAYERS.bavRail.attribution
+  });
+
   const corridorLayer = L.layerGroup().addTo(map);
   const stopsLayer = L.layerGroup().addTo(map);
   const trainsLayer = L.layerGroup().addTo(map);
+
+  if (mergedFilters.mapStyle === 'grau') {
+    swisstopoGrau.addTo(map);
+  } else {
+    swisstopoFarbe.addTo(map);
+  }
+
+  if (mergedFilters.railNetwork) {
+    bavRailLayer.addTo(map);
+  }
 
   let resizeObserver = null;
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => {
       try { map.invalidateSize(); } catch {}
     });
-    resizeObserver.observe(container);
+    resizeObserver.observe(liveContainer);
   }
 
   const inst = {
     elementId,
-    container,
+    container: liveContainer,
     mode: 'leaflet',
     map,
     dark,
     filters: mergedFilters,
     snapshot,
-    layers: { baseTileLayer, chGeoLayer, bavRailLayer, corridorLayer, stopsLayer, trainsLayer },
+    layers: { swisstopoFarbe, swisstopoGrau, bavRailLayer, corridorLayer, stopsLayer, trainsLayer },
     trainMarkers: new Map(),
     resizeObserver,
     timer: null
@@ -489,24 +584,8 @@ export async function initMap(elementId, { dark = false, filters = null, snapsho
 
   instances.set(elementId, inst);
 
-  if (inst.filters.railNetwork) {
-    bavRailLayer.addTo(map);
-  }
   drawRoutesAndStops(inst);
   refreshLeafletLayers(inst);
-
-  // GeoJSON asynchron nachladen (blockiert initiales Rendern nicht)
-  loadSwitzerlandGeoJson().then((geo) => {
-    if (!instances.has(elementId)) return;
-    L.geoJSON(geo, {
-      style: {
-        color: dark ? '#2d5943' : '#7b8f83',
-        weight: 1.5,
-        fillColor: dark ? '#13241b' : '#ebe5d8',
-        fillOpacity: 0.28
-      }
-    }).addTo(chGeoLayer);
-  });
 
   inst.timer = setInterval(() => {
     refreshLeafletLayers(inst);
@@ -529,10 +608,11 @@ function drawRoutesAndStops(inst) {
 
   ROUTES.forEach((route) => {
     const latlngs = route.stops.map((s) => [s.lat, s.lng]);
+    // Dezente HSG-Korridor-Hervorhebung über dem echten swisstopo-/BAV-Gleisnetz
     L.polyline(latlngs, {
-      color: route.isPilot ? '#0f5c32' : '#7ba7b3',
-      weight: route.isPilot ? 5 : 3,
-      opacity: route.isPilot ? 0.92 : 0.72,
+      color: route.isPilot ? '#0f5c32' : '#4f7d89',
+      weight: route.isPilot ? 4.5 : 2.8,
+      opacity: route.isPilot ? 0.8 : 0.65,
       dashArray: route.isPilot ? null : '7 7'
     }).addTo(corridorLayer);
 
@@ -543,11 +623,11 @@ function drawRoutesAndStops(inst) {
       const marker = L.circleMarker([s.lat, s.lng], {
         radius: isCampusHub ? 8 : 5,
         color: '#ffffff',
-        weight: 2,
-        fillColor: isCampusHub ? '#0f5c32' : (inst.dark ? '#e3d9c6' : '#17241d'),
+        weight: 2.5,
+        fillColor: isCampusHub ? '#0f5c32' : '#17241d',
         fillOpacity: 1
       });
-      marker.bindTooltip(isCampusHub ? 'ðŸŽ“ St. Gallen (HSG)' : s.name, {
+      marker.bindTooltip(isCampusHub ? '🎓 St. Gallen (HSG)' : s.name, {
         direction: 'top',
         offset: [0, -6]
       });
@@ -566,11 +646,11 @@ async function enrichHubPopups(inst) {
       const hub = byName.get(layer._stationName);
       if (!hub) return;
       const rows = (hub.departures || []).slice(0, 3).map((d) =>
-        `<div style="font-size:11px;"><strong>${escapeHtml(d.departure)}</strong> ${escapeHtml(d.line)} â†’ ${escapeHtml(d.to)} ${d.delayMin > 0 ? `<span style="color:#c94038;">+${d.delayMin}'</span>` : ''}</div>`
+        `<div style="font-size:11px;"><strong>${escapeHtml(d.departure)}</strong> ${escapeHtml(d.line)} → ${escapeHtml(d.to)} ${d.delayMin > 0 ? `<span style="color:#c94038;">+${d.delayMin}'</span>` : ''}</div>`
       ).join('');
       layer.bindPopup(`
-        <div style="font-family:Inter, sans-serif; min-width:170px;">
-          <strong style="color:#0f5c32;">ðŸš‰ ${escapeHtml(hub.station)}</strong>
+        <div style="font-family:Inter, -apple-system, sans-serif; min-width:170px;">
+          <strong style="color:#0f5c32;">🚉 ${escapeHtml(hub.station)}</strong>
           <div style="margin-top:4px;">${rows || '<small>Keine aktuellen Abfahrten</small>'}</div>
         </div>
       `);
@@ -585,6 +665,17 @@ function refreshLeafletLayers(inst) {
   const L = window.L;
   const nowMs = getSimulatedNowMs();
 
+  // swisstopo Basiskarte (Farbe vs. Grau) synchronisieren
+  const wantGrau = inst.filters.mapStyle === 'grau';
+  if (wantGrau) {
+    if (inst.map.hasLayer(inst.layers.swisstopoFarbe)) inst.map.removeLayer(inst.layers.swisstopoFarbe);
+    if (!inst.map.hasLayer(inst.layers.swisstopoGrau)) inst.layers.swisstopoGrau.addTo(inst.map).bringToBack();
+  } else {
+    if (inst.map.hasLayer(inst.layers.swisstopoGrau)) inst.map.removeLayer(inst.layers.swisstopoGrau);
+    if (!inst.map.hasLayer(inst.layers.swisstopoFarbe)) inst.layers.swisstopoFarbe.addTo(inst.map).bringToBack();
+  }
+
+  // BAV Schienennetz-Overlay ein-/ausblenden
   const hasBav = inst.map.hasLayer(inst.layers.bavRailLayer);
   if (inst.filters.railNetwork && !hasBav) {
     inst.layers.bavRailLayer.addTo(inst.map);
@@ -592,6 +683,7 @@ function refreshLeafletLayers(inst) {
     inst.map.removeLayer(inst.layers.bavRailLayer);
   }
 
+  // Animierte Zug-Marker aktualisieren
   DEFAULT_TRAINS.forEach((train) => {
     const pos = computeTrainPosition(train, nowMs);
     const members = resolveTrainMembers(train, pos, inst.snapshot, inst.filters);
@@ -652,12 +744,36 @@ export function setMapFilters(elementId, filters) {
   }
 }
 
+/**
+ * Zoomt die Karte um +1 / -1 Stufe (funktioniert für Leaflet UND SVG-Fallback).
+ */
+export function zoomMap(elementId, delta = 1) {
+  const inst = instances.get(elementId);
+  if (!inst) return;
+  if (inst.mode === 'leaflet' && inst.map) {
+    if (delta > 0) inst.map.zoomIn();
+    else inst.map.zoomOut();
+    return;
+  }
+  if (inst.mode === 'svg') {
+    const next = (inst.svgZoom || 1) * (delta > 0 ? 1.35 : 1 / 1.35);
+    inst.svgZoom = Math.max(0.7, Math.min(6, next));
+    renderSvgFallbackMap(inst);
+  }
+}
+
 export function focusMapView(elementId, preset = 'pilot') {
   const inst = instances.get(elementId);
   if (!inst) return;
 
   if (inst.mode === 'svg') {
-    inst.preset = preset;
+    if (preset === 'overview') {
+      inst.svgZoom = 0.9;
+      inst.svgCenter = { lat: 47.34, lng: 9.05 };
+    } else {
+      inst.svgZoom = 1.45;
+      inst.svgCenter = { lat: 47.43, lng: 8.95 };
+    }
     renderSvgFallbackMap(inst);
     return;
   }

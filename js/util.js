@@ -1,5 +1,5 @@
-/**
- * Campus Commuters â€“ Utility-Funktionen (Zero-Dependency ES Module)
+﻿/**
+ * Campus Commuters – Utility-Funktionen (Zero-Dependency ES Module)
  * Sanitization, Zeitformatierung, Life-Cycle-Berechnung & Ton-Reflexion
  */
 
@@ -31,7 +31,7 @@ export function sanitizeText(value, maxLen = 400) {
 }
 
 export function initials(name = '') {
-  const cleaned = String(name).replace(/[^a-zA-ZÃ¤Ã¶Ã¼Ã„Ã–ÃœÃŸ\s-]/g, '').trim();
+  const cleaned = String(name).replace(/[^a-zA-ZäöüÄÖÜß\s-]/g, '').trim();
   if (!cleaned) return 'HS';
   const parts = cleaned.split(/[\s-]+/).filter(Boolean);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
@@ -184,8 +184,8 @@ export function checkNetiquetteTone(text) {
   if (!input) return { flagged: false, reason: '', suggestion: '' };
 
   const harshPatterns = [
-    { re: /\b(ausbrems\w*|nerv\w*|dumm\w*|blÃ¶d\w*|idiot\w*|halt\s+die\s+klappe|shut\s+up)\b/i, type: 'abwertend' },
-    { re: /\b(trainier\s+erst\s+mal|lern\s+erst\s+mal|peinlich|unfÃ¤hig|keine\s+ahnung)\b/i, type: 'herabsetzend' },
+    { re: /\b(ausbrems\w*|nerv\w*|dumm\w*|blöd\w*|idiot\w*|halt\s+die\s+klappe|shut\s+up)\b/i, type: 'abwertend' },
+    { re: /\b(trainier\s+erst\s+mal|lern\s+erst\s+mal|peinlich|unfähig|keine\s+ahnung)\b/i, type: 'herabsetzend' },
     { re: /!{3,}/, type: 'aggressiv' }
   ];
 
@@ -195,7 +195,7 @@ export function checkNetiquetteTone(text) {
   return {
     flagged: true,
     type: match.type,
-    reason: 'Dein Entwurf kÃ¶nnte im Textchat schÃ¤rfer ankommen als gemeint (Cues-Filtered-Out-Effekt).',
-    suggestion: 'Ich habe dazu eine andere Erfahrung gemacht â€“ lass uns gerne kurz abstimmen, was im Lernzug fÃ¼r alle gut passt.'
+    reason: 'Dein Entwurf könnte im Textchat schärfer ankommen als gemeint (Cues-Filtered-Out-Effekt).',
+    suggestion: 'Ich habe dazu eine andere Erfahrung gemacht – lass uns gerne kurz abstimmen, was im Lernzug für alle gut passt.'
   };
 }

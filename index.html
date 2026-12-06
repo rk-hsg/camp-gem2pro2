@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de-CH">
 <head>
   <meta charset="UTF-8">
@@ -12,16 +12,16 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
 
-  <!-- Zero-CDN: Alle Styles & Bibliotheken lokal aus vendor/ -->
+  <!-- Zero-CDN: Lokale Styles (falls vendor/leaflet fehlt, lädt js/map.js automatisch nach) -->
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./css/app.css">
 </head>
 <body class="app-body">
   <div id="app-shell" class="app-shell">
-    <!-- Sticky Glasmorphismus-Header (Mobile & Desktop) -->
+    <!-- Kompakte App-Kopfzeile (zentriert auf App-Breite) -->
     <header id="app-header" class="app-header glass-surface">
       <div class="header-brand" data-nav="#/heute" role="button" tabindex="0" aria-label="Zur Startansicht">
-        <svg class="brand-logo" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+        <svg class="brand-logo" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
           <rect width="64" height="64" rx="16" fill="#0f5c32"></rect>
           <path d="M16 19 C26 19, 28 32, 37 32 L46 32" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"></path>
           <path d="M16 45 C26 45, 28 32, 37 32 L46 32" fill="none" stroke="#e3d9c6" stroke-width="5" stroke-linecap="round"></path>
@@ -50,10 +50,10 @@
       </div>
     </header>
 
-    <!-- Hauptbereich für alle gerouteten Views (#/join, #/heute, #/karte, #/strecke, #/profil, #/theorie) -->
+    <!-- Hauptbereich für alle gerouteten Views -->
     <main id="app-main" class="app-main" role="main" aria-live="polite"></main>
 
-    <!-- Mobile-First Bottom Navigation -->
+    <!-- Mobile-First App-Fusszeile (schwebendes App-Dock auf Desktop, bündig auf Smartphone) -->
     <nav id="app-nav" class="bottom-nav glass-surface" aria-label="Hauptnavigation">
       <a href="#/heute" class="nav-item" data-route="heute">
         <span class="nav-icon" aria-hidden="true">🚆</span>
@@ -153,13 +153,17 @@
         </div>
       </aside>
 
-      <!-- Mitte: Live-Korridorkarte + Pop-up-Bühne für Neueinstiege -->
+      <!-- Mitte: Live-swisstopo-Korridorkarte + Zoom-Controls + Pop-ups -->
       <div class="beamer-col beamer-col--center">
         <div class="beamer-map-frame">
           <div id="beamer-map" class="beamer-map-canvas"></div>
           <div class="beamer-map-overlay-top">
-            <span class="beamer-pill">🚆 IC 1 Zürich HB → St. Gallen · Wagen 7, Oberdeck</span>
+            <span class="beamer-pill">🇨🇭 swisstopo &amp; BAV Schienennetz · IC 1 Zürich HB → St. Gallen</span>
             <span class="beamer-pill beamer-pill--privacy">🔒 Kein Live-GPS · Fahrplanbasiert</span>
+          </div>
+          <div class="map-zoom-controls map-zoom-controls--beamer">
+            <button type="button" class="map-zoom-btn" data-map-zoom="in" data-map-target="beamer-map" aria-label="Hineinzoomen">+</button>
+            <button type="button" class="map-zoom-btn" data-map-zoom="out" data-map-target="beamer-map" aria-label="Herauszoomen">−</button>
           </div>
           <div id="beamer-popups" class="beamer-popups" aria-live="assertive"></div>
         </div>
@@ -202,7 +206,7 @@
     </div>
   </div>
 
-  <!-- Generisches Aktions-Modal (Melden, Blockieren, Moderation, revDSG-Löschung) -->
+  <!-- Generisches Aktions-Modal -->
   <div id="app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
     <div class="modal-sheet glass-surface">
       <div class="modal-handle" aria-hidden="true"></div>
@@ -218,9 +222,9 @@
   <!-- Globale Toast-Benachrichtigungen -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-  <!-- Zero-CDN lokale Skripte -->
-  <script src="./vendor/leaflet/leaflet.js"></script>
-  <script src="./vendor/qrcode/qrcode.min.js"></script>
-  <script type="module" src="./js/app.js"></script>
+  <!-- Zero-CDN lokale Skripte mit explizitem UTF-8 -->
+  <script charset="UTF-8" src="./vendor/leaflet/leaflet.js"></script>
+  <script charset="UTF-8" src="./vendor/qrcode/qrcode.min.js"></script>
+  <script charset="UTF-8" type="module" src="./js/app.js"></script>
 </body>
 </html>

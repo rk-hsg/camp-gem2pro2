@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Campus Commuters – Zentrale Konfiguration & Domänen-Konstanten
  * HSG-Kurs 9,012 Community Management (Prof. Dr. Vera Lenz-Kesekamp, HS26)
  * Gruppe 8: Nina Behrendt, Xenia Getsios, Armina Haric, Riccardo Kühne
@@ -36,12 +36,13 @@ export const APP_CONFIG = Object.freeze({
  * lokalen Fallback (localStorage + BroadcastChannel) ohne Fehlermeldung.
  */
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyD_HpWa5bO3c8NN3V1lhdG7PsDtZjDACD8",
-  authDomain: "camp-gem2pro2.firebaseapp.com",
-  projectId: "camp-gem2pro2",
-  storageBucket: "camp-gem2pro2.firebasestorage.app",
-  messagingSenderId: "424253846973",
-  appId: "1:424253846973:web:7d33a57cfaaed8a95c8ed4"
+  apiKey: '',
+  authDomain: '',
+  databaseURL: '',
+  projectId: '',
+  storageBucket: '',
+  messagingSenderId: '',
+  appId: ''
 };
 
 /**

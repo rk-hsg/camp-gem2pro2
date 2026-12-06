@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Campus Commuters – Wissenschaftliche Fundierung («Warum so?» 🎓)
  * Gegliedert nach den 6 Kapiteln der schriftlichen Prüfungsarbeit (HSG 9,012 HS26)
  * inklusive Gastvortrag «Brücke oder Ersatz?» von Kai Jansen (13.11.2026).

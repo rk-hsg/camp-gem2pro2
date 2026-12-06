@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Campus Commuters – SBB / ÖV-Adapter (transport.opendata.ch)
  *
  * Funktionen:
