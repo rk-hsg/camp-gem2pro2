@@ -434,20 +434,32 @@ export function createSeedRoomState(roomId) {
   };
 }
 
+function getEffectiveFirebaseConfigs() {
+  if (!FIREBASE_CONFIG || typeof FIREBASE_CONFIG.apiKey !== 'string' || FIREBASE_CONFIG.apiKey.trim().length < 8) {
+    return [];
+  }
+  const explicitUrl = typeof FIREBASE_CONFIG.databaseURL === 'string' ? FIREBASE_CONFIG.databaseURL.trim() : '';
+  if (explicitUrl.startsWith('https://')) {
+    return [{ ...FIREBASE_CONFIG, databaseURL: explicitUrl.replace(/\/+$/, '') }];
+  }
+  const pid = typeof FIREBASE_CONFIG.projectId === 'string' ? FIREBASE_CONFIG.projectId.trim() : '';
+  if (!pid) return [];
+  return [
+    { ...FIREBASE_CONFIG, databaseURL: `https://${pid}-default-rtdb.europe-west1.firebasedatabase.app` },
+    { ...FIREBASE_CONFIG, databaseURL: `https://${pid}-default-rtdb.firebaseio.com` }
+  ];
+}
+
 export function hasFirebaseConfig() {
-  return Boolean(
-    FIREBASE_CONFIG &&
-    typeof FIREBASE_CONFIG.apiKey === 'string' &&
-    FIREBASE_CONFIG.apiKey.trim().length > 8 &&
-    typeof FIREBASE_CONFIG.databaseURL === 'string' &&
-    FIREBASE_CONFIG.databaseURL.trim().startsWith('https://')
-  );
+  return getEffectiveFirebaseConfigs().length > 0;
 }
 
 class CommunityStore {
   constructor() {
     this.mode = 'local';
     this.connectionStatus = 'initializing';
+    this.authMode = 'none'; // 'anonymous' | 'direct' | 'none'
+    this.resolvedDatabaseURL = '';
     this.lastError = '';
     this.roomId = APP_CONFIG.defaultRoomId;
     this.currentUid = null;
@@ -461,6 +473,14 @@ class CommunityStore {
       dismissedIds: [],
       muted: false
     });
+  }
+
+  _getOrCreateLocalUid() {
+    const saved = safeJsonParse(localStorage.getItem(USER_LOCAL_KEY), null);
+    if (saved && saved.uid) return saved.uid;
+    const generated = uid('u');
+    localStorage.setItem(USER_LOCAL_KEY, JSON.stringify({ uid: generated }));
+    return generated;
   }
 
   async init(explicitRoomId = null) {
@@ -478,6 +498,8 @@ class CommunityStore {
         this._emit();
         return this.getSnapshot();
       }
+    } else {
+      this.lastError = 'FIREBASE_CONFIG in js/config.js ist leer (apiKey / databaseURL fehlen).';
     }
 
     this._initLocalFallback();
@@ -488,57 +510,114 @@ class CommunityStore {
     return this.getSnapshot();
   }
 
-  async _connectWithSdkPaths(paths) {
-    const [appMod, authMod, dbMod] = await Promise.all([
-      import(paths.firebaseApp),
-      import(paths.firebaseAuth),
-      import(paths.firebaseDatabase)
-    ]);
-
-    const app = appMod.getApps().length
-      ? appMod.getApp()
-      : appMod.initializeApp(FIREBASE_CONFIG);
-
-    const auth = authMod.getAuth(app);
-    const db = dbMod.getDatabase(app);
-    const cred = await authMod.signInAnonymously(auth);
-    return { app, auth, db, dbMod, uid: cred.user.uid };
+  async _loadFirebaseSdk() {
+    // 1. Versuch: Lokale Zero-CDN-Dateien aus vendor/firebase/
+    try {
+      const [appMod, authMod, dbMod] = await Promise.all([
+        import(APP_CONFIG.vendorPaths.firebaseApp),
+        import(APP_CONFIG.vendorPaths.firebaseAuth),
+        import(APP_CONFIG.vendorPaths.firebaseDatabase)
+      ]);
+      // Testen, ob alle 3 Dateien zur selben Firebase-App-Instanz gehören
+      const testName = '__cc_probe__';
+      const probeApp = appMod.getApps().find((a) => a.name === testName)
+        || appMod.initializeApp(getEffectiveFirebaseConfigs()[0], testName);
+      authMod.getAuth(probeApp);
+      dbMod.getDatabase(probeApp);
+      return { appMod, authMod, dbMod };
+    } catch {
+      // 2. Versuch: Offizielle konsistente Firebase-ESM-Module (verhindert Dual-Module-Konflikt)
+      const [appMod, authMod, dbMod] = await Promise.all([
+        import(GSTATIC_FIREBASE_URLS.firebaseApp),
+        import(GSTATIC_FIREBASE_URLS.firebaseAuth),
+        import(GSTATIC_FIREBASE_URLS.firebaseDatabase)
+      ]);
+      return { appMod, authMod, dbMod };
+    }
   }
 
   async _initFirebase() {
-    let conn = null;
-    let firstErr = null;
+    const configs = getEffectiveFirebaseConfigs();
+    if (!configs.length) return false;
 
-    // 1. Versuch: Lokale Zero-CDN-Dateien aus vendor/firebase/
+    let sdk = null;
     try {
-      conn = await this._connectWithSdkPaths(APP_CONFIG.vendorPaths);
+      sdk = await this._loadFirebaseSdk();
     } catch (err) {
-      firstErr = err;
-      // 2. Versuch: Offizielle konsistente ESM-Module (verhindert Dual-Module-Fehler,
-      // falls vendor/firebase/ fehlt oder unpatched gstatic-Sub-Imports enthält)
+      this.lastError = `Firebase SDK konnte nicht geladen werden: ${err?.message || err}`;
+      return false;
+    }
+
+    const { appMod, authMod, dbMod } = sdk;
+    let lastErrMsg = '';
+
+    for (let i = 0; i < configs.length; i += 1) {
+      const cfg = configs[i];
+      const appName = `cc_live_${i}`;
       try {
-        conn = await this._connectWithSdkPaths(GSTATIC_FIREBASE_URLS);
-      } catch (err2) {
-        this.lastError = err2?.message || firstErr?.message || 'Firebase Auth/Init fehlgeschlagen';
-        console.warn('[Campus Commuters] Firebase nicht verfügbar – wechsle auf lokalen Sync:', this.lastError);
-        return false;
+        const app = appMod.getApps().find((a) => a.name === appName) || appMod.initializeApp(cfg, appName);
+        const auth = authMod.getAuth(app);
+        const db = dbMod.getDatabase(app, cfg.databaseURL);
+
+        // 1. Bevorzugt: Anonyme Authentifizierung
+        let activeUid = null;
+        let authMode = 'direct';
+        try {
+          const cred = await authMod.signInAnonymously(auth);
+          activeUid = cred.user.uid;
+          authMode = 'anonymous';
+        } catch (authErr) {
+          // Falls Anonyme Auth in Firebase Console nicht aktiviert wurde, NICHT sofort abbrechen:
+          // Prüfe, ob die Realtime Database direkt erreichbar ist (z. B. Test-Modus-Regeln).
+          lastErrMsg = `Anonyme Auth fehlgeschlagen (${authErr?.code || authErr?.message}). Prüfe direkten DB-Zugriff…`;
+          activeUid = this._getOrCreateLocalUid();
+          authMode = 'direct';
+        }
+
+        // 2. Echten Lese-Test auf rooms/$roomId mit Timeout (6s) durchführen
+        const roomRef = dbMod.ref(db, `rooms/${this.roomId}`);
+        const probePromise = dbMod.get(roomRef);
+        const timeoutPromise = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('Zeitüberschreitung bei Realtime Database (databaseURL prüfen)')), 6000)
+        );
+        const snap = await Promise.race([probePromise, timeoutPromise]);
+
+        this.currentUid = activeUid;
+        this.authMode = authMode;
+        this.resolvedDatabaseURL = cfg.databaseURL;
+        this.firebase = { app, auth, db, dbMod };
+        this.lastError = authMode === 'direct'
+          ? 'Verbunden ohne Anonyme Auth (Tipp: Anonyme Auth + database.rules.json aktivieren).'
+          : '';
+
+        if (!snap.exists()) {
+          try {
+            await dbMod.set(roomRef, createSeedRoomState(this.roomId));
+          } catch (seedErr) {
+            console.warn('[Campus Commuters] Initiales Raum-Seeding übersprungen:', seedErr?.message || seedErr);
+          }
+        } else {
+          this.roomState = this._normalizeRoomState(snap.val(), this.roomId);
+        }
+
+        await this._attachFirebaseRoom(this.roomId, false);
+        return true;
+      } catch (err) {
+        const code = err?.code || err?.message || String(err);
+        if (String(code).includes('PERMISSION_DENIED')) {
+          lastErrMsg = 'Firebase PERMISSION_DENIED: Bitte in der Firebase Console (1) Authentication → Anonym aktivieren UND (2) die neue database.rules.json unter Realtime Database → Regeln veröffentlichen.';
+        } else {
+          lastErrMsg = `Firebase-Verbindung fehlgeschlagen (${cfg.databaseURL}): ${code}`;
+        }
       }
     }
 
-    try {
-      this.currentUid = conn.uid;
-      this.firebase = { app: conn.app, auth: conn.auth, db: conn.db, dbMod: conn.dbMod };
-      this.lastError = '';
-      await this._attachFirebaseRoom(this.roomId);
-      return true;
-    } catch (err) {
-      this.lastError = err?.message || 'Firebase Raum-Verbindung fehlgeschlagen';
-      console.warn('[Campus Commuters] Firebase Raum-Fehler:', this.lastError);
-      return false;
-    }
+    this.lastError = lastErrMsg || 'Firebase nicht erreichbar.';
+    console.warn('[Campus Commuters]', this.lastError);
+    return false;
   }
 
-  async _attachFirebaseRoom(roomId) {
+  async _attachFirebaseRoom(roomId, shouldSeed = true) {
     if (!this.firebase) return;
     if (typeof this.unsubFirebase === 'function') {
       this.unsubFirebase();
@@ -548,15 +627,15 @@ class CommunityStore {
     const { db, dbMod } = this.firebase;
     const roomRef = dbMod.ref(db, `rooms/${roomId}`);
 
-    // Initiales Seeding (nicht-fatal, falls Regeln nur Kind-Schreibzugriffe erlauben)
-    try {
-      const snap = await dbMod.get(roomRef);
-      if (!snap.exists()) {
-        const seed = createSeedRoomState(roomId);
-        await dbMod.set(roomRef, seed);
+    if (shouldSeed) {
+      try {
+        const snap = await dbMod.get(roomRef);
+        if (!snap.exists()) {
+          await dbMod.set(roomRef, createSeedRoomState(roomId));
+        }
+      } catch (seedErr) {
+        console.warn('[Campus Commuters] Raum-Seeding übersprungen:', seedErr?.message || seedErr);
       }
-    } catch (seedErr) {
-      console.warn('[Campus Commuters] Initiales Raum-Seeding übersprungen:', seedErr?.message || seedErr);
     }
 
     this.unsubFirebase = dbMod.onValue(
@@ -571,7 +650,7 @@ class CommunityStore {
         this._emit();
       },
       (err) => {
-        this.lastError = err?.message || 'Firebase Lese-Fehler';
+        this.lastError = `Firebase Lese-Fehler: ${err?.message || err}`;
         console.warn('[Campus Commuters] Firebase Listener-Fehler:', err);
         this.connectionStatus = 'offline';
         this._emit();
@@ -699,6 +778,8 @@ class CommunityStore {
     return {
       mode: this.mode,
       connectionStatus: this.connectionStatus,
+      authMode: this.authMode,
+      resolvedDatabaseURL: this.resolvedDatabaseURL,
       lastError: this.lastError,
       roomId: this.roomId,
       currentUid: this.currentUid,
@@ -867,12 +948,12 @@ class CommunityStore {
     return updated;
   }
 
-  async checkInTrain(trainId, { intent, wagon, topic, boardingStation } = {}) {
+  async checkInTrain(trainId, { intent, wagon, topic, boardingStation, trainMeta = null } = {}) {
     const me = this.roomState.users[this.currentUid];
     if (!me) throw new Error('Bitte zuerst kurz beitreten.');
 
-    const train = DEFAULT_TRAINS.find((t) => t.id === trainId);
-    const routeId = train ? train.routeId : me.routeId;
+    const train = trainMeta || DEFAULT_TRAINS.find((t) => t.id === trainId);
+    const routeId = train?.routeId || me.routeId;
     const resolvedIntent = intent && INTENTS[intent] ? intent : me.intent;
     const isVisible = resolvedIntent !== 'mitfahren' && me.visibleInTrain !== false;
 
@@ -881,6 +962,13 @@ class CommunityStore {
       uid: this.currentUid,
       trainId,
       routeId,
+      trainLine: sanitizeText(train?.line || 'IC 1', 24),
+      trainDeparture: sanitizeText(train?.departure || '07:07', 12),
+      trainArrival: sanitizeText(train?.arrival || '08:12', 12),
+      trainFrom: sanitizeText(train?.from || boardingStation || me.boardingStation || 'Zürich HB', 60),
+      trainTo: sanitizeText(train?.to || 'St. Gallen', 60),
+      trainPlatform: sanitizeText(train?.platform || '', 24),
+      durationMin: Number(train?.durationMin || 65),
       intent: resolvedIntent,
       wagon: sanitizeText(wagon || train?.defaultWagon || 'Wagen 7, Oberdeck', 40),
       topic: sanitizeText(topic !== undefined ? topic : me.topic, 80),
@@ -1264,6 +1352,30 @@ class CommunityStore {
       this._emit();
     }
     return fresh;
+  }
+
+  async sendSyncTestPing() {
+    const id = uid('msg_ping');
+    const authorName = this.roomState.users?.[this.currentUid]?.displayName || `Gerät ${String(this.currentUid || '').slice(-4)}`;
+    const msg = {
+      id,
+      channelId: 'route:zh-sg',
+      routeId: 'zh-sg',
+      category: 'chat',
+      authorId: this.currentUid || 'ping',
+      authorName,
+      authorRole: this.roomState.users?.[this.currentUid]?.role || 'novice',
+      text: `📡 Live-Sync-Test erfolgreich (${new Date().toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}) – sichtbar auf allen verbundenen Geräten!`,
+      createdAt: Date.now(),
+      isAi: false,
+      aiDisclosure: '',
+      replyToId: null,
+      moderationTag: null,
+      hidden: false,
+      reactions: {}
+    };
+    await this._writePath(`messages/${id}`, msg);
+    return msg;
   }
 
   getMetrics() {

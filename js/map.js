@@ -1,14 +1,11 @@
 ﻿/**
- * Campus Commuters – Minimalistische Schweizer Bahn- & Pendlerkarte
+ * Campus Commuters – Schweizer Bahn- & Pendlerkarte (100 % swisstopo & BAV vom Bund)
  *
- * Standard-Stil («Minimal»):
- *  - Ultraruhige Grundkarte ohne Orts-, Dorf- und Strassennamen (CARTO Positron/Dark No-Labels)
- *    zeigt nur Land, Seen (Zürichsee, Bodensee, Walensee) und dezente Grenzen.
- *  - Offizielles BAV-Schienennetz vom Bund (wmts.geo.admin.ch: ch.bav.schienennetz) direkt darüber.
- *  - Nur relevante HSG-Korridore & Pendel-Bahnhöfe werden beschriftet.
- *
- * Optionaler 2. Stil («Bund Grau»):
- *  - Ruhige graue Landeskarte des Bundes (ch.swisstopo.pixelkarte-grau) + BAV-Schienennetz.
+ * Hintergrundkarte vom Bund (wmts.geo.admin.ch, kostenlos & ohne API-Key):
+ *  - Standard: swisstopo Landeskarte grau (ch.swisstopo.pixelkarte-grau) – ruhig, nicht bunt,
+ *    im Beamer-Modus automatisch im dunklen Dark-Slate-Stil.
+ *  - Optional umschaltbar: swisstopo Landeskarte farbig (ch.swisstopo.pixelkarte-farbe, dezent entsättigt).
+ *  - Overlay: BAV Schienennetz (ch.bav.schienennetz) – hebt alle Schweizer Bahnlinien klar hervor.
  */
 
 import { DEFAULT_TRAINS, INTENTS, ROUTES } from './config.js';
@@ -20,22 +17,16 @@ const instances = new Map();
 let cachedSwitzerlandGeoJson = null;
 let leafletLoadPromise = null;
 
-const TILE_LAYERS = Object.freeze({
-  minimalLight: {
-    url: 'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
-    attribution: '© OpenStreetMap · © CARTO · © BAV',
-    maxZoom: 17,
-    minZoom: 7
-  },
-  minimalDark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',
-    attribution: '© OpenStreetMap · © CARTO · © BAV',
-    maxZoom: 17,
-    minZoom: 7
-  },
-  swisstopoGrau: {
+const SWISSTOPO_TILES = Object.freeze({
+  grau: {
     url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg',
-    attribution: '© swisstopo / BAV (Bund)',
+    attribution: '© swisstopo (Bund)',
+    maxZoom: 17,
+    minZoom: 7
+  },
+  farbe: {
+    url: 'https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg',
+    attribution: '© swisstopo (Bund)',
     maxZoom: 17,
     minZoom: 7
   },
@@ -47,7 +38,6 @@ const TILE_LAYERS = Object.freeze({
   }
 });
 
-// Wichtige Hauptknoten, die permanent dezent beschriftet werden
 const MAJOR_STATIONS = new Set(['Zürich HB', 'Winterthur', 'Wil SG', 'St. Gallen', 'Rapperswil', 'Sargans', 'Chur', 'Konstanz']);
 
 const CH_FALLBACK_GEOJSON = {
@@ -288,8 +278,34 @@ function resolveTrainMembers(train, pos, snapshot, filters) {
   return combined;
 }
 
+function getAllActiveTrains(snapshot) {
+  const byId = new Map(DEFAULT_TRAINS.map((t) => [t.id, t]));
+  const checkins = snapshot?.state?.checkins || {};
+  Object.entries(checkins).forEach(([tId, map]) => {
+    if (byId.has(tId) || !map) return;
+    const first = Object.values(map)[0];
+    if (!first) return;
+    const route = ROUTES.find((r) => r.id === first.routeId) || ROUTES[0];
+    byId.set(tId, {
+      id: tId,
+      routeId: route.id,
+      line: first.trainLine || route.primaryLine.split('/')[0].trim(),
+      direction: 'Hinfahrt',
+      from: first.trainFrom || first.boardingStation || route.stops[0].name,
+      to: first.trainTo || route.stops[route.stops.length - 1].name,
+      departure: first.trainDeparture || '07:07',
+      arrival: first.trainArrival || '08:12',
+      durationMin: first.durationMin || route.durationMin,
+      defaultWagon: first.wagon || route.defaultWagon,
+      isRitualTrain: false,
+      platform: first.trainPlatform || ''
+    });
+  });
+  return Array.from(byId.values());
+}
+
 /* ==========================================================================
-   Zoombare Offline-SVG-Korridorkarte (Fallback nur ohne Internet & ohne vendor/leaflet)
+   Offline-SVG-Fallback (nur wenn komplett ohne Internet & ohne vendor/leaflet)
    ========================================================================== */
 
 function renderSvgFallbackMap(inst) {
@@ -360,63 +376,20 @@ function renderSvgFallbackMap(inst) {
   }).join('');
 
   const nowMs = getSimulatedNowMs();
-  const trainsSvg = DEFAULT_TRAINS.map((train) => {
+  const trainsSvg = getAllActiveTrains(snapshot).map((train) => {
     const pos = computeTrainPosition(train, nowMs);
     const members = resolveTrainMembers(train, pos, snapshot, filters);
     if (filters.membersOnly && members.length === 0) return '';
 
     const p = proj(pos.lat, pos.lng);
     const total = members.length;
-    const visible = members.filter((m) => m.visible !== false && m.intent !== 'mitfahren');
-    const anonCount = total - visible.length;
     const pillBg = dark ? '#0b1410' : '#ffffff';
     const pillText = dark ? '#f3f6f4' : '#17241d';
     const borderCol = train.isRitualTrain ? '#0f5c32' : '#7ba7b3';
 
-    let badgeCluster = '';
-    if (total >= 5) {
-      const counts = {
-        lernen: members.filter((m) => m.intent === 'lernen').length,
-        reden: members.filter((m) => m.intent === 'reden').length,
-        mitfahren: anonCount
-      };
-      const r = 15;
-      const c = 2 * Math.PI * r;
-      let off = 0;
-      const segs = [
-        { val: counts.lernen, color: INTENTS.lernen.color },
-        { val: counts.reden, color: INTENTS.reden.color },
-        { val: counts.mitfahren, color: INTENTS.mitfahren.color }
-      ].filter((s) => s.val > 0).map((s) => {
-        const len = (s.val / total) * c;
-        const el = `<circle cx="0" cy="-28" r="${r}" fill="none" stroke="${s.color}" stroke-width="4.5" stroke-dasharray="${len.toFixed(1)} ${(c - len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 0 -28)" />`;
-        off += len;
-        return el;
-      }).join('');
-      badgeCluster = `
-        <circle cx="0" cy="-28" r="13" fill="#17241d" />
-        ${segs}
-        <text x="0" y="-24" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Inter, sans-serif">${total}</text>
-      `;
-    } else if (total > 0) {
-      const items = visible.slice(0, 3).map((m, idx) => {
-        const cxOff = (idx - (Math.min(3, visible.length) - 1) / 2) * 18;
-        const fill = m.intent === 'lernen' ? INTENTS.lernen.color : INTENTS.reden.color;
-        return `
-          <circle cx="${cxOff}" cy="-26" r="10.5" fill="${fill}" stroke="#ffffff" stroke-width="2" />
-          <text x="${cxOff}" y="-22.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">${escapeHtml(initials(m.displayName))}</text>
-        `;
-      }).join('');
-      const anonBadge = anonCount > 0 ? `
-        <circle cx="${visible.length ? 24 : 0}" cy="-26" r="10.5" fill="#8f8470" stroke="#ffffff" stroke-width="2" />
-        <text x="${visible.length ? 24 : 0}" y="-22.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800" font-family="Inter, sans-serif">+${anonCount}</text>
-      ` : '';
-      badgeCluster = items + anonBadge;
-    }
-
     return `
       <g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">
-        ${badgeCluster}
+        ${total > 0 ? `<circle cx="0" cy="-24" r="11" fill="#0f5c32" stroke="#fff" stroke-width="2" /><text x="0" y="-20" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">${total}</text>` : ''}
         <rect x="-32" y="-11" width="64" height="22" rx="11" fill="${pillBg}" stroke="${borderCol}" stroke-width="2.2" />
         <g transform="translate(-19, 0) rotate(${Math.round(pos.bearingDeg)})">
           <polygon points="0,-5 4.5,4 -4.5,4" fill="#179b52" />
@@ -443,7 +416,7 @@ function renderSvgFallbackMap(inst) {
 }
 
 /* ==========================================================================
-   Öffentliche API: Minimalistische Transit-Karte + BAV-Bahnnetz (Bund)
+   Öffentliche API: 100 % swisstopo Hintergrundkarte + BAV Schienennetz
    ========================================================================== */
 
 export async function initMap(elementId, { dark = false, filters = null, snapshot = null } = {}) {
@@ -471,7 +444,7 @@ export async function initMap(elementId, { dark = false, filters = null, snapsho
     membersOnly: false,
     demoCommuters: true,
     railNetwork: true,
-    mapStyle: 'minimal', // Standard: 'minimal' (keine Dörfer/Strassen!) | Optional: 'grau' (Bund Grau)
+    mapStyle: 'grau', // Standard: 'grau' (swisstopo Landeskarte grau) | Optional: 'farbe' (swisstopo Farbe)
     ...(filters || {})
   };
 
@@ -517,45 +490,45 @@ export async function initMap(elementId, { dark = false, filters = null, snapsho
     dragging: true,
     attributionControl: !dark,
     minZoom: 7,
-    maxZoom: 16,
+    maxZoom: 17,
     preferCanvas: true
   }).setView([47.43, 8.95], 10);
 
-  // Stil 1 (Standard): Ultraruhige Karte ohne Strassen-/Dorfnamen (nur Seen, Relief-Anmutung, Grenzen)
-  const minimalSpec = dark ? TILE_LAYERS.minimalDark : TILE_LAYERS.minimalLight;
-  const minimalBaseLayer = L.tileLayer(minimalSpec.url, {
-    maxZoom: minimalSpec.maxZoom,
-    minZoom: minimalSpec.minZoom,
-    className: dark ? 'cc-base-minimal-dark' : 'cc-base-minimal-light',
-    attribution: minimalSpec.attribution
+  // 1. Standard-Hintergrundkarte: offizielle swisstopo Landeskarte grau (ruhig, nicht bunt)
+  const swisstopoGrauLayer = L.tileLayer(SWISSTOPO_TILES.grau.url, {
+    maxZoom: SWISSTOPO_TILES.grau.maxZoom,
+    minZoom: SWISSTOPO_TILES.grau.minZoom,
+    opacity: dark ? 0.72 : 0.72,
+    className: dark ? 'cc-swisstopo-grau-dark' : 'cc-swisstopo-grau-light',
+    attribution: SWISSTOPO_TILES.grau.attribution
   });
 
-  // Stil 2 (Optional): Ruhige graue Landeskarte des Bundes (stark entsättigt)
-  const swisstopoGrauLayer = L.tileLayer(TILE_LAYERS.swisstopoGrau.url, {
-    maxZoom: TILE_LAYERS.swisstopoGrau.maxZoom,
-    minZoom: TILE_LAYERS.swisstopoGrau.minZoom,
-    opacity: 0.58,
-    className: 'cc-base-swisstopo-grau',
-    attribution: TILE_LAYERS.swisstopoGrau.attribution
+  // 2. Optionale Hintergrundkarte: offizielle swisstopo Landeskarte farbig (dezent entsättigt)
+  const swisstopoFarbeLayer = L.tileLayer(SWISSTOPO_TILES.farbe.url, {
+    maxZoom: SWISSTOPO_TILES.farbe.maxZoom,
+    minZoom: SWISSTOPO_TILES.farbe.minZoom,
+    opacity: dark ? 0.7 : 0.85,
+    className: dark ? 'cc-swisstopo-farbe-dark' : 'cc-swisstopo-farbe-light',
+    attribution: SWISSTOPO_TILES.farbe.attribution
   });
 
-  // Offizielles Schweizer Schienennetz des Bundes (BAV) – hebt nur Bahnlinien klar hervor
-  const bavRailLayer = L.tileLayer(TILE_LAYERS.bavRail.url, {
-    maxZoom: TILE_LAYERS.bavRail.maxZoom,
-    minZoom: TILE_LAYERS.bavRail.minZoom,
-    opacity: dark ? 0.85 : 0.78,
+  // 3. Offizielles BAV-Schienennetz vom Bund
+  const bavRailLayer = L.tileLayer(SWISSTOPO_TILES.bavRail.url, {
+    maxZoom: SWISSTOPO_TILES.bavRail.maxZoom,
+    minZoom: SWISSTOPO_TILES.bavRail.minZoom,
+    opacity: dark ? 0.9 : 0.85,
     className: dark ? 'cc-bav-rail-dark' : 'cc-bav-rail-light',
-    attribution: TILE_LAYERS.bavRail.attribution
+    attribution: SWISSTOPO_TILES.bavRail.attribution
   });
 
   const corridorLayer = L.layerGroup().addTo(map);
   const stopsLayer = L.layerGroup().addTo(map);
   const trainsLayer = L.layerGroup().addTo(map);
 
-  if (mergedFilters.mapStyle === 'grau') {
-    swisstopoGrauLayer.addTo(map);
+  if (mergedFilters.mapStyle === 'farbe') {
+    swisstopoFarbeLayer.addTo(map);
   } else {
-    minimalBaseLayer.addTo(map);
+    swisstopoGrauLayer.addTo(map);
   }
 
   if (mergedFilters.railNetwork) {
@@ -578,7 +551,7 @@ export async function initMap(elementId, { dark = false, filters = null, snapsho
     dark,
     filters: mergedFilters,
     snapshot,
-    layers: { minimalBaseLayer, swisstopoGrauLayer, bavRailLayer, corridorLayer, stopsLayer, trainsLayer },
+    layers: { swisstopoGrauLayer, swisstopoFarbeLayer, bavRailLayer, corridorLayer, stopsLayer, trainsLayer },
     trainMarkers: new Map(),
     resizeObserver,
     timer: null
@@ -611,9 +584,9 @@ function drawRoutesAndStops(inst) {
   ROUTES.forEach((route) => {
     const latlngs = route.stops.map((s) => [s.lat, s.lng]);
     L.polyline(latlngs, {
-      color: route.isPilot ? '#0f5c32' : '#7ba7b3',
+      color: route.isPilot ? '#0f5c32' : '#4f7d89',
       weight: route.isPilot ? 4.5 : 2.6,
-      opacity: route.isPilot ? 0.9 : 0.7,
+      opacity: route.isPilot ? 0.9 : 0.72,
       dashArray: route.isPilot ? null : '6 6'
     }).addTo(corridorLayer);
 
@@ -669,17 +642,17 @@ function refreshLeafletLayers(inst) {
   const L = window.L;
   const nowMs = getSimulatedNowMs();
 
-  // Grundkarte synchronisieren: 'minimal' (ohne Strassen/Dörfer) vs. 'grau' (Bund Grau)
-  const wantGrau = inst.filters.mapStyle === 'grau';
-  if (wantGrau) {
-    if (inst.map.hasLayer(inst.layers.minimalBaseLayer)) inst.map.removeLayer(inst.layers.minimalBaseLayer);
-    if (!inst.map.hasLayer(inst.layers.swisstopoGrauLayer)) inst.layers.swisstopoGrauLayer.addTo(inst.map).bringToBack();
-  } else {
+  // swisstopo Grau (Standard) vs. swisstopo Farbe
+  const wantFarbe = inst.filters.mapStyle === 'farbe';
+  if (wantFarbe) {
     if (inst.map.hasLayer(inst.layers.swisstopoGrauLayer)) inst.map.removeLayer(inst.layers.swisstopoGrauLayer);
-    if (!inst.map.hasLayer(inst.layers.minimalBaseLayer)) inst.layers.minimalBaseLayer.addTo(inst.map).bringToBack();
+    if (!inst.map.hasLayer(inst.layers.swisstopoFarbeLayer)) inst.layers.swisstopoFarbeLayer.addTo(inst.map).bringToBack();
+  } else {
+    if (inst.map.hasLayer(inst.layers.swisstopoFarbeLayer)) inst.map.removeLayer(inst.layers.swisstopoFarbeLayer);
+    if (!inst.map.hasLayer(inst.layers.swisstopoGrauLayer)) inst.layers.swisstopoGrauLayer.addTo(inst.map).bringToBack();
   }
 
-  // BAV Schienennetz-Overlay ein-/ausblenden
+  // BAV Schienennetz-Overlay
   const hasBav = inst.map.hasLayer(inst.layers.bavRailLayer);
   if (inst.filters.railNetwork && !hasBav) {
     inst.layers.bavRailLayer.addTo(inst.map);
@@ -687,7 +660,10 @@ function refreshLeafletLayers(inst) {
     inst.map.removeLayer(inst.layers.bavRailLayer);
   }
 
-  DEFAULT_TRAINS.forEach((train) => {
+  const trains = getAllActiveTrains(inst.snapshot);
+  const activeIds = new Set();
+
+  trains.forEach((train) => {
     const pos = computeTrainPosition(train, nowMs);
     const members = resolveTrainMembers(train, pos, inst.snapshot, inst.filters);
 
@@ -700,6 +676,7 @@ function refreshLeafletLayers(inst) {
       return;
     }
 
+    activeIds.add(train.id);
     const icon = L.divIcon({
       className: 'cc-train-div-icon',
       html: buildTrainMarkerHtml(train, pos, members, inst.dark),
@@ -722,6 +699,14 @@ function refreshLeafletLayers(inst) {
       }
     }
   });
+
+  // Veraltete Marker entfernen
+  for (const [id, marker] of inst.trainMarkers.entries()) {
+    if (!activeIds.has(id)) {
+      inst.layers.trainsLayer.removeLayer(marker);
+      inst.trainMarkers.delete(id);
+    }
+  }
 }
 
 export function updateMapState(elementId, snapshot, filters = null) {

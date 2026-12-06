@@ -174,7 +174,7 @@ const uiState = {
     membersOnly: false,
     demoCommuters: true,
     railNetwork: true,
-    mapStyle: 'minimal'
+    mapStyle: 'grau'
   },
   wizard: {
     started: false,
@@ -294,6 +294,18 @@ function renderCurrentView() {
   const main = document.getElementById('app-main');
   if (!main) return;
 
+  // Aktiven Chat-Entwurf & Fokus über Echtzeit-Updates hinweg retten
+  const activeEl = document.activeElement;
+  let savedInput = null;
+  if (activeEl && activeEl.id && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA') && main.contains(activeEl)) {
+    savedInput = {
+      id: activeEl.id,
+      value: activeEl.value,
+      selStart: activeEl.selectionStart,
+      selEnd: activeEl.selectionEnd
+    };
+  }
+
   switch (uiState.route) {
     case 'join':
       renderJoinView(main);
@@ -316,6 +328,27 @@ function renderCurrentView() {
     default:
       renderHeuteView(main);
   }
+
+  // Fokus & Entwurf wiederherstellen
+  if (savedInput) {
+    const restored = document.getElementById(savedInput.id);
+    if (restored && restored.value !== savedInput.value) {
+      restored.value = savedInput.value;
+    }
+    if (restored) {
+      restored.focus({ preventScroll: true });
+      try {
+        if (typeof savedInput.selStart === 'number') {
+          restored.setSelectionRange(savedInput.selStart, savedInput.selEnd);
+        }
+      } catch {}
+    }
+  }
+
+  // Chat-Feeds automatisch zur neuesten Nachricht scrollen
+  main.querySelectorAll('.chat-feed').forEach((feed) => {
+    feed.scrollTop = feed.scrollHeight;
+  });
 }
 
 function updateHeaderStatus() {
@@ -735,29 +768,37 @@ function renderJoinView(container) {
       return;
     }
     const wNow = uiState.wizard;
-    await store.joinQuick({
-      displayName: wNow.displayName,
-      studyProgram: wNow.studyProgram,
-      semester: wNow.semester,
-      routeId: wNow.routeId,
-      boardingStation: wNow.boardingStation,
-      intent: wNow.intent,
-      topic: wNow.topic,
-      trainId: wNow.trainId,
-      autoCheckIn: false
-    });
-    await store.checkInTrain(wNow.trainId, {
-      intent: wNow.intent,
-      wagon: wNow.wagon,
-      topic: wNow.topic,
-      boardingStation: wNow.boardingStation
-    });
-    uiState.activeTrainId = wNow.trainId;
-    uiState.selectedRouteId = wNow.routeId;
-    uiState.wizard.started = false;
-    uiState.wizard.step = 1;
-    showToast(`Willkommen an Bord, ${wNow.displayName}! 🚆`);
-    navigate('heute');
+    const selectedTrainMeta = (wNow.departures || []).find((t) => t.id === wNow.trainId)
+      || DEFAULT_TRAINS.find((t) => t.id === wNow.trainId)
+      || null;
+    try {
+      await store.joinQuick({
+        displayName: wNow.displayName,
+        studyProgram: wNow.studyProgram,
+        semester: wNow.semester,
+        routeId: wNow.routeId,
+        boardingStation: wNow.boardingStation,
+        intent: wNow.intent,
+        topic: wNow.topic,
+        trainId: wNow.trainId,
+        autoCheckIn: false
+      });
+      await store.checkInTrain(wNow.trainId, {
+        intent: wNow.intent,
+        wagon: wNow.wagon,
+        topic: wNow.topic,
+        boardingStation: wNow.boardingStation,
+        trainMeta: selectedTrainMeta
+      });
+      uiState.activeTrainId = wNow.trainId;
+      uiState.selectedRouteId = wNow.routeId;
+      uiState.wizard.started = false;
+      uiState.wizard.step = 1;
+      showToast(`Willkommen an Bord, ${wNow.displayName}! 🚆`);
+      navigate('heute');
+    } catch (err) {
+      showToast(`Fehler beim Speichern: ${err?.message || err}`, 'danger');
+    }
   });
 }
 
@@ -808,16 +849,49 @@ function renderHeuteView(container) {
   }
 
   const allCheckins = state.checkins || {};
+  // Alle verfügbaren Züge sammeln (Standardzüge + alle live eingecheckten SBB-Züge aus Firebase!)
+  const trainsById = new Map(DEFAULT_TRAINS.map((t) => [t.id, t]));
+  (uiState.wizard.departures || []).forEach((t) => {
+    if (t?.id && !trainsById.has(t.id)) trainsById.set(t.id, t);
+  });
+  Object.entries(allCheckins).forEach(([tId, map]) => {
+    if (trainsById.has(tId) || !map) return;
+    const sample = Object.values(map)[0];
+    if (!sample) return;
+    const rObj = ROUTES.find((r) => r.id === sample.routeId) || ROUTES[0];
+    trainsById.set(tId, {
+      id: tId,
+      routeId: rObj.id,
+      line: sample.trainLine || rObj.primaryLine.split('/')[0].trim(),
+      direction: 'Hinfahrt',
+      from: sample.trainFrom || sample.boardingStation || rObj.stops[0].name,
+      to: sample.trainTo || rObj.stops[rObj.stops.length - 1].name,
+      departure: sample.trainDeparture || '07:07',
+      arrival: sample.trainArrival || '08:12',
+      durationMin: sample.durationMin || rObj.durationMin,
+      defaultWagon: sample.wagon || rObj.defaultWagon,
+      isRitualTrain: false,
+      platform: sample.trainPlatform || ''
+    });
+  });
+
+  // Nur überschreiben, wenn Nutzer nicht manuell einen anderen Zug im Dropdown gewählt hat
   let activeTrainId = uiState.activeTrainId;
-  for (const [tId, map] of Object.entries(allCheckins)) {
-    if (map && map[currentUid]) {
-      activeTrainId = tId;
-      break;
+  if (!uiState.manualTrainSelect) {
+    for (const [tId, map] of Object.entries(allCheckins)) {
+      if (map && map[currentUid]) {
+        activeTrainId = tId;
+        break;
+      }
     }
+  }
+  if (!trainsById.has(activeTrainId)) {
+    activeTrainId = DEFAULT_TRAINS[0].id;
   }
   uiState.activeTrainId = activeTrainId;
 
-  const train = DEFAULT_TRAINS.find((t) => t.id === activeTrainId) || DEFAULT_TRAINS[0];
+  const selectableTrains = Array.from(trainsById.values());
+  const train = trainsById.get(activeTrainId) || DEFAULT_TRAINS[0];
   const route = ROUTES.find((r) => r.id === train.routeId) || ROUTES[0];
   const trainCheckinsMap = allCheckins[train.id] || {};
   const trainCheckins = Object.values(trainCheckinsMap);
@@ -874,7 +948,10 @@ function renderHeuteView(container) {
           <button type="button" class="btn btn--secondary btn--sm" id="btn-quick-checkin">🚆 In diesen Zug einchecken</button>
         `}
         <select id="select-active-train" class="select" style="width:auto; min-height:36px; padding:4px 10px; font-size:0.8rem; color:var(--ink);">
-          ${DEFAULT_TRAINS.map((t) => `<option value="${t.id}" ${t.id === train.id ? 'selected' : ''}>${t.departure} ${t.line} (${t.from}→${t.to})</option>`).join('')}
+          ${selectableTrains.map((t) => {
+            const cnt = Object.keys(allCheckins[t.id] || {}).length;
+            return `<option value="${escapeHtml(t.id)}" ${t.id === train.id ? 'selected' : ''}>${escapeHtml(t.departure)} ${escapeHtml(t.line)} (${escapeHtml(t.from)}→${escapeHtml(t.to)})${cnt ? ` · ${cnt}` : ''}</option>`;
+          }).join('')}
         </select>
       </div>
     </section>
@@ -982,12 +1059,18 @@ function renderHeuteView(container) {
 
   container.querySelector('#select-active-train')?.addEventListener('change', (e) => {
     uiState.activeTrainId = e.target.value;
+    uiState.manualTrainSelect = true;
     renderCurrentView();
   });
 
   container.querySelector('#btn-quick-checkin')?.addEventListener('click', async () => {
-    await store.checkInTrain(train.id, { intent: me.intent, wagon: train.defaultWagon, topic: me.topic, boardingStation: me.boardingStation });
-    showToast(`In ${train.line} (${train.departure}) eingecheckt.`);
+    try {
+      await store.checkInTrain(train.id, { intent: me.intent, wagon: train.defaultWagon, topic: me.topic, boardingStation: me.boardingStation, trainMeta: train });
+      uiState.manualTrainSelect = false;
+      showToast(`In ${train.line} (${train.departure}) eingecheckt.`);
+    } catch (err) {
+      showToast(`Check-in fehlgeschlagen: ${err?.message || err}`, 'danger');
+    }
   });
 
   container.querySelector('#btn-checkout-train')?.addEventListener('click', async () => {
@@ -1047,14 +1130,14 @@ function renderKarteView(container) {
   if (existingMap) {
     const statEl = container.querySelector('#map-active-stat');
     if (statEl) {
-      statEl.textContent = `${metrics.totalCheckins} aktiv · 🇨🇭 BAV-Bahnnetz · 🔒 Kein GPS`;
+      statEl.textContent = `${metrics.totalCheckins} aktiv · 🇨🇭 swisstopo & BAV · 🔒 Kein GPS`;
     }
     container.querySelectorAll('[data-map-filter]').forEach((btn) => {
       btn.classList.toggle('active', Boolean(f[btn.dataset.mapFilter]));
     });
     const styleBtn = container.querySelector('#btn-map-style');
     if (styleBtn) {
-      styleBtn.textContent = f.mapStyle === 'grau' ? '🇨🇭 Bund Grau' : '🗺️ Minimal';
+      styleBtn.textContent = f.mapStyle === 'farbe' ? '🇨🇭 swisstopo Farbe' : '🇨🇭 swisstopo Grau';
     }
     modules.map?.updateMapState?.('leaflet-map', uiState.snapshot, f);
     return;
@@ -1069,7 +1152,7 @@ function renderKarteView(container) {
           <div>
             <strong style="font-size:0.9rem;">HSG Pendlerkarte</strong>
             <div id="map-active-stat" style="font-size:0.73rem; color:var(--ink-muted);">
-              ${metrics.totalCheckins} aktiv · 🇨🇭 BAV-Bahnnetz · 🔒 Kein GPS
+              ${metrics.totalCheckins} aktiv · 🇨🇭 swisstopo &amp; BAV · 🔒 Kein GPS
             </div>
           </div>
           <div class="btn-row">
@@ -1083,7 +1166,7 @@ function renderKarteView(container) {
           <button type="button" class="map-filter-btn ${f.membersOnly ? 'active' : ''}" data-map-filter="membersOnly">👥 Mitglieder</button>
           <button type="button" class="map-filter-btn ${f.demoCommuters ? 'active' : ''}" data-map-filter="demoCommuters">✨ Demo</button>
           <button type="button" class="map-filter-btn ${f.railNetwork ? 'active' : ''}" data-map-filter="railNetwork">🚆 BAV-Bahnnetz</button>
-          <button type="button" class="map-filter-btn" id="btn-map-style">${f.mapStyle === 'grau' ? '🇨🇭 Bund Grau' : '🗺️ Minimal'}</button>
+          <button type="button" class="map-filter-btn" id="btn-map-style">${f.mapStyle === 'farbe' ? '🇨🇭 swisstopo Farbe' : '🇨🇭 swisstopo Grau'}</button>
         </div>
       </div>
 
@@ -1114,7 +1197,7 @@ function renderKarteView(container) {
   });
 
   container.querySelector('#btn-map-style')?.addEventListener('click', () => {
-    uiState.mapFilters.mapStyle = uiState.mapFilters.mapStyle === 'grau' ? 'minimal' : 'grau';
+    uiState.mapFilters.mapStyle = uiState.mapFilters.mapStyle === 'farbe' ? 'grau' : 'farbe';
     modules.map?.setMapFilters?.('leaflet-map', uiState.mapFilters);
     renderKarteView(container);
   });
@@ -1136,7 +1219,7 @@ function mountCorridorMap(elementId, isDark) {
 
   if (modules.map?.initMap) {
     const mapFilters = isDark
-      ? { membersOnly: false, demoCommuters: true, railNetwork: true, mapStyle: 'minimal' }
+      ? { membersOnly: false, demoCommuters: true, railNetwork: true, mapStyle: 'grau' }
       : uiState.mapFilters;
     modules.map.initMap(elementId, {
       dark: isDark,
@@ -1468,8 +1551,12 @@ function bindChatInteractions(container, formId, inputId, scope, channelId, rout
       return;
     }
 
-    await store.sendMessage({ channelId, routeId, text });
-    if (input) input.value = '';
+    try {
+      await store.sendMessage({ channelId, routeId, text });
+      if (input) input.value = '';
+    } catch (err) {
+      showToast(`Nachricht nicht gesendet (${err?.code || err?.message || 'Firebase-Fehler'})`, 'danger');
+    }
   });
 
   container.querySelector(`[data-tone-accept="${scope}"]`)?.addEventListener('click', async () => {
@@ -2072,7 +2159,12 @@ function buildUnifiedBeamerFeed(state) {
   // 2. Zug-Check-ins von anderen Geräten (Datenschutz für «Nur mitfahren» gewahrt!)
   Object.entries(state.checkins || {}).forEach(([trainId, map]) => {
     const train = DEFAULT_TRAINS.find((t) => t.id === trainId);
-    const trainLabel = train ? `${train.line} (${train.departure})` : trainId;
+    const sample = Object.values(map || {})[0];
+    const trainLabel = train
+      ? `${train.line} (${train.departure})`
+      : sample?.trainLine
+        ? `${sample.trainLine} (${sample.trainDeparture || ''})`
+        : trainId;
     Object.values(map || {}).forEach((c) => {
       if (c.isSeed) return;
       const u = users[c.uid];
@@ -2173,7 +2265,14 @@ function renderBeamerView() {
   const feedEl = document.getElementById('beamer-feed-list');
   if (feedEl) {
     const feedItems = buildUnifiedBeamerFeed(state);
-    feedEl.innerHTML = feedItems.map((item) => `
+    const syncWarnHtml = mode !== 'firebase' ? `
+      <div class="sync-diag-box">
+        <strong>⚠️ Lokal-Sync aktiv (nur dieses Gerät):</strong>
+        <div style="margin:3px 0 6px;">${escapeHtml(lastError || 'Firebase nicht verbunden.')}</div>
+        <button type="button" class="beamer-key-btn" data-open-sync-diag="1" style="padding:4px 9px; font-size:0.74rem;">🔧 Sync-Diagnose öffnen</button>
+      </div>
+    ` : '';
+    feedEl.innerHTML = syncWarnHtml + feedItems.map((item) => `
       <div class="beamer-feed-item ${item.isAi ? 'beamer-feed-item--ai' : ''}">
         <div style="display:flex; justify-content:space-between; gap:6px; font-size:0.74rem; opacity:0.82; margin-bottom:3px;">
           <strong>${escapeHtml(item.author)} <span style="opacity:0.85; font-weight:600;">· ${escapeHtml(item.badge)}</span></strong>
@@ -2318,6 +2417,70 @@ function openAppModal({ title, bodyHtml, footerHtml, onMount }) {
   if (typeof onMount === 'function') onMount(modal);
 }
 
+function openSyncDiagnosticsModal() {
+  const snap = uiState.snapshot;
+  if (!snap) return;
+  const isLive = snap.mode === 'firebase';
+  openAppModal({
+    title: 'Echtzeit-Sync & Diagnose',
+    bodyHtml: `
+      <div class="gov-item" style="margin-bottom:10px;">
+        <div><strong>Status:</strong> ${isLive ? '<span style="color:#0f5c32;">● Firebase Live (Geräte-übergreifend)</span>' : '<span style="color:#b87a1c;">● Lokal-Sync (nur dieser Browser)</span>'}</div>
+        <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:4px;">
+          <strong>Raum-ID:</strong> <code>${escapeHtml(snap.roomId)}</code><br>
+          <strong>Auth-Modus:</strong> ${escapeHtml(snap.authMode || 'none')}<br>
+          <strong>Datenbank-URL:</strong> <code style="word-break:break-all;">${escapeHtml(snap.resolvedDatabaseURL || 'nicht konfiguriert')}</code><br>
+          <strong>Meine Geräte-ID:</strong> <code>${escapeHtml(snap.currentUid || '-')}</code>
+        </div>
+      </div>
+      ${snap.lastError ? `
+        <div class="tone-warning-box" style="margin-bottom:10px;">
+          <strong>Hinweis / Fehlerursache:</strong><br>
+          ${escapeHtml(snap.lastError)}
+        </div>
+      ` : ''}
+      <div class="field">
+        <label for="diag-room-input">Raum-ID wechseln (alle Geräte müssen dieselbe Raum-ID nutzen)</label>
+        <div class="chat-composer">
+          <input id="diag-room-input" class="input" type="text" value="${escapeHtml(snap.roomId)}">
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-diag-switch-room">Wechseln</button>
+        </div>
+      </div>
+    `,
+    footerHtml: `
+      <button type="button" class="btn btn--ghost btn--sm" id="btn-diag-copy-url">🔗 Beitritts-Link kopieren</button>
+      <button type="button" class="btn btn--primary btn--sm" id="btn-diag-ping">📡 Test-Ping an alle Geräte</button>
+    `,
+    onMount: (modal) => {
+      modal.querySelector('#btn-diag-switch-room')?.addEventListener('click', async () => {
+        const nextRoom = modal.querySelector('#diag-room-input')?.value?.trim();
+        if (!nextRoom) return;
+        await store.setRoomId(nextRoom);
+        closeModal('app-modal');
+        showToast(`Raum gewechselt zu: ${nextRoom}`);
+      });
+      modal.querySelector('#btn-diag-copy-url')?.addEventListener('click', async () => {
+        const link = buildJoinUrl(store.roomId);
+        try {
+          await navigator.clipboard.writeText(link);
+          showToast('Beitritts-Link kopiert!');
+        } catch {
+          showToast(link);
+        }
+      });
+      modal.querySelector('#btn-diag-ping')?.addEventListener('click', async () => {
+        try {
+          await store.sendSyncTestPing();
+          closeModal('app-modal');
+          showToast('Test-Ping gesendet – sollte sofort auf allen Geräten erscheinen! 📡');
+        } catch (err) {
+          showToast(`Ping fehlgeschlagen: ${err?.code || err?.message || err}`, 'danger');
+        }
+      });
+    }
+  });
+}
+
 function closeModal(modalId) {
   document.getElementById(modalId)?.classList.add('hidden');
 }
@@ -2326,6 +2489,14 @@ function bindGlobalEvents() {
   window.addEventListener('hashchange', handleRouteChange);
 
   document.addEventListener('click', (e) => {
+    const diagBtn = e.target.closest('[data-open-sync-diag]');
+    if (diagBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openSyncDiagnosticsModal();
+      return;
+    }
+
     const theoryBtn = e.target.closest('[data-theory-id]');
     if (theoryBtn) {
       e.preventDefault();
@@ -2407,7 +2578,7 @@ async function bootstrap() {
       modules.map.updateMapState('leaflet-map', snap, uiState.mapFilters);
     }
     if (uiState.route === 'beamer' && modules.map?.updateMapState) {
-      modules.map.updateMapState('beamer-map', snap, { membersOnly: false, demoCommuters: true, railNetwork: true, mapStyle: 'minimal' });
+      modules.map.updateMapState('beamer-map', snap, { membersOnly: false, demoCommuters: true, railNetwork: true, mapStyle: 'grau' });
     }
   });
 
