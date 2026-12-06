@@ -1,10 +1,10 @@
 /**
- * Campus Commuters – Dual-Backend Store (Vanilla ES Module)
+ * Campus Commuters â€“ Dual-Backend Store (Vanilla ES Module)
  *
- * 1. Primär: Firebase Realtime Database (Modular SDK lokal aus vendor/firebase/)
- *    mit anonymer Authentifizierung (signInAnonymously) für passwortlosen QR-Beitritt.
- * 2. Automatischer Fallback: localStorage + BroadcastChannel + storage-Event,
- *    sobald FIREBASE_CONFIG leer ist oder lokale SDK-Dateien noch fehlen.
+ * 1. PrimÃ¤r: Firebase Realtime Database mit anonymer Authentifizierung (signInAnonymously).
+ *    LÃ¤dt lokal aus vendor/firebase/ und fÃ¤llt bei unpatched Sub-Imports oder fehlenden
+ *    vendor-Dateien automatisch auf die konsistenten offiziellen gstatic-ESM-Module zurÃ¼ck.
+ * 2. Fallback: localStorage + BroadcastChannel, falls FIREBASE_CONFIG leer ist.
  */
 
 import {
@@ -32,6 +32,12 @@ import {
 const USER_LOCAL_KEY = `${APP_CONFIG.storagePrefix}session_user`;
 const NUDGE_LOCAL_KEY = `${APP_CONFIG.storagePrefix}nudge_prefs`;
 
+const GSTATIC_FIREBASE_URLS = Object.freeze({
+  firebaseApp: 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js',
+  firebaseAuth: 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js',
+  firebaseDatabase: 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js'
+});
+
 export function createSeedRoomState(roomId) {
   const now = Date.now();
   const min = 60 * 1000;
@@ -43,7 +49,7 @@ export function createSeedRoomState(roomId) {
       studyProgram: 'MBI / MACFin / MUG (Master)',
       semester: 7,
       routeId: 'zh-sg',
-      boardingStation: 'Zürich HB',
+      boardingStation: 'ZÃ¼rich HB',
       commuteDays: ['Mo', 'Di', 'Do'],
       outboundTime: '07:07',
       returnTime: '16:53',
@@ -97,7 +103,7 @@ export function createSeedRoomState(roomId) {
       studyProgram: 'BIA (International Affairs)',
       semester: 3,
       routeId: 'zh-sg',
-      boardingStation: 'Zürich HB',
+      boardingStation: 'ZÃ¼rich HB',
       commuteDays: ['Mo', 'Di', 'Fr'],
       outboundTime: '07:07',
       returnTime: '17:38',
@@ -124,7 +130,7 @@ export function createSeedRoomState(roomId) {
       studyProgram: 'BWL (Bachelor)',
       semester: 3,
       routeId: 'zh-sg',
-      boardingStation: 'Zürich HB',
+      boardingStation: 'ZÃ¼rich HB',
       commuteDays: ['Di', 'Mi', 'Do'],
       outboundTime: '07:07',
       returnTime: '16:53',
@@ -183,8 +189,9 @@ export function createSeedRoomState(roomId) {
         intent: 'lernen',
         wagon: 'Wagen 7, Oberdeck',
         topic: 'Corporate Finance',
-        boardingStation: 'Zürich HB',
+        boardingStation: 'ZÃ¼rich HB',
         visible: true,
+        isSeed: true,
         updatedAt: now - 18 * min
       },
       'seed_jonas': {
@@ -196,6 +203,7 @@ export function createSeedRoomState(roomId) {
         topic: 'Statistik',
         boardingStation: 'Winterthur',
         visible: true,
+        isSeed: true,
         updatedAt: now - 14 * min
       },
       'seed_amira': {
@@ -205,8 +213,9 @@ export function createSeedRoomState(roomId) {
         intent: 'reden',
         wagon: 'Wagen 7, Oberdeck',
         topic: '3. Semester Austausch',
-        boardingStation: 'Zürich HB',
+        boardingStation: 'ZÃ¼rich HB',
         visible: true,
+        isSeed: true,
         updatedAt: now - 11 * min
       },
       'seed_lea': {
@@ -216,8 +225,9 @@ export function createSeedRoomState(roomId) {
         intent: 'mitfahren',
         wagon: 'Wagen 7, Oberdeck',
         topic: '',
-        boardingStation: 'Zürich HB',
+        boardingStation: 'ZÃ¼rich HB',
         visible: false,
+        isSeed: true,
         updatedAt: now - 9 * min
       }
     },
@@ -231,6 +241,7 @@ export function createSeedRoomState(roomId) {
         topic: 'Algorithmen',
         boardingStation: 'Rapperswil',
         visible: true,
+        isSeed: true,
         updatedAt: now - 22 * min
       }
     }
@@ -241,12 +252,12 @@ export function createSeedRoomState(roomId) {
       id: 'ritual_zh_sg_lernzug',
       routeId: 'zh-sg',
       trainId: 'ic1-0707-zh-sg',
-      title: 'Fester Lernzug · Dienstag 07:07',
-      schedule: 'Jeden Dienstag · 07:07 ab Zürich HB',
+      title: 'Fester Lernzug Â· Dienstag 07:07',
+      schedule: 'Jeden Dienstag Â· 07:07 ab ZÃ¼rich HB',
       wagon: 'Wagen 7, Oberdeck',
       hostUid: 'seed_mara',
       hostName: 'Mara K.',
-      description: 'Ruhig lernen, 10 Min. Kaffeepause in Wil. Einsteigen in Zürich HB oder Winterthur – Kopfhörer völlig okay.',
+      description: 'Ruhig lernen, 10 Min. Kaffeepause in Wil. Einsteigen in ZÃ¼rich HB oder Winterthur â€“ KopfhÃ¶rer vÃ¶llig okay.',
       participants: {
         seed_mara: now - 7 * 24 * 60 * min,
         seed_jonas: now - 5 * 24 * 60 * min,
@@ -258,12 +269,12 @@ export function createSeedRoomState(roomId) {
       id: 'ritual_rj_sg_vae',
       routeId: 'rj-sg',
       trainId: 'vae-0726-rj-sg',
-      title: 'Voralpen-Lernrunde · Donnerstag 07:26',
-      schedule: 'Jeden Donnerstag · 07:26 ab Rapperswil',
+      title: 'Voralpen-Lernrunde Â· Donnerstag 07:26',
+      schedule: 'Jeden Donnerstag Â· 07:26 ab Rapperswil',
       wagon: 'Wagen 3, Bistrobereich',
       hostUid: 'seed_noah',
       hostName: 'Noah T.',
-      description: 'Gemeinsam Aufgaben lösen bis St. Gallen. Einstieg in Rapperswil, Uznach oder Wattwil.',
+      description: 'Gemeinsam Aufgaben lÃ¶sen bis St. Gallen. Einstieg in Rapperswil, Uznach oder Wattwil.',
       participants: {
         seed_noah: now - 4 * 24 * 60 * min
       }
@@ -275,11 +286,11 @@ export function createSeedRoomState(roomId) {
       id: 'event_sg_stammtisch',
       routeId: 'zh-sg',
       title: 'Pendler-Stammtisch vor dem 17:38er',
-      dateLabel: 'Do, 11. Dez · 17:15',
+      dateLabel: 'Do, 11. Dez Â· 17:15',
       location: 'Bahnhof St. Gallen, Treffpunkt Gleis 3 (Kaffee-Stand)',
       hostUid: 'seed_mara',
       hostName: 'Mara K.',
-      description: 'Kurzer Kaffee vor der Rückfahrt. Offen für alle auf der Strecke – ausdrücklich auch wer sonst «nur mitfährt».',
+      description: 'Kurzer Kaffee vor der RÃ¼ckfahrt. Offen fÃ¼r alle auf der Strecke â€“ ausdrÃ¼cklich auch wer sonst Â«nur mitfÃ¤hrtÂ».',
       rsvps: {
         seed_mara: 'going',
         seed_jonas: 'going',
@@ -298,14 +309,14 @@ export function createSeedRoomState(roomId) {
       authorId: 'seed_mara',
       authorName: 'Mara K.',
       authorRole: 'host',
-      text: 'Morgen Lernzug wie immer im 07:07er, Wagen 7 Oberdeck! Wir haben am Vierertisch noch zwei Plätze frei. Wer kommt in Winterthur dazu?',
+      text: 'Morgen Lernzug wie immer im 07:07er, Wagen 7 Oberdeck! Wir haben am Vierertisch noch zwei PlÃ¤tze frei. Wer kommt in Winterthur dazu?',
       createdAt: now - 48 * min,
       isAi: false,
       aiDisclosure: '',
       replyToId: null,
       moderationTag: 'cognitive',
       hidden: false,
-      reactions: { '👍': { seed_jonas: true, seed_amira: true }, '📚': { seed_jonas: true } }
+      reactions: { 'ðŸ‘': { seed_jonas: true, seed_amira: true }, 'ðŸ“š': { seed_jonas: true } }
     },
     'msg_seed_2': {
       id: 'msg_seed_2',
@@ -315,14 +326,14 @@ export function createSeedRoomState(roomId) {
       authorId: 'seed_jonas',
       authorName: 'Jonas S.',
       authorRole: 'regular',
-      text: 'Bin ab Winterthur (07:31) dabei! Bringe meine Statistik-Übungsblätter mit.',
+      text: 'Bin ab Winterthur (07:31) dabei! Bringe meine Statistik-ÃœbungsblÃ¤tter mit.',
       createdAt: now - 35 * min,
       isAi: false,
       aiDisclosure: '',
       replyToId: 'msg_seed_1',
       moderationTag: null,
       hidden: false,
-      reactions: { '🙌': { seed_mara: true } }
+      reactions: { 'ðŸ™Œ': { seed_mara: true } }
     },
     'msg_seed_3': {
       id: 'msg_seed_3',
@@ -349,7 +360,7 @@ export function createSeedRoomState(roomId) {
       authorId: AI_BRIDGE_POLICY.botId,
       authorName: AI_BRIDGE_POLICY.botName,
       authorRole: 'ai_bridge',
-      text: 'Ich bin eine KI-Vermittlungshilfe (Art. 50 KI-VO): @Mara K. (Streckenhost) steigt ebenfalls in Zürich HB in Wagen 7 ein und kennt zwei weitere BIA-Pendelnde auf dieser Strecke. Ich halte mich ab hier wieder aus dem Gespräch heraus.',
+      text: 'Ich bin eine KI-Vermittlungshilfe (Art. 50 KI-VO): @Mara K. (Streckenhost) steigt ebenfalls in ZÃ¼rich HB in Wagen 7 ein und kennt zwei weitere BIA-Pendelnde auf dieser Strecke. Ich halte mich ab hier wieder aus dem GesprÃ¤ch heraus.',
       createdAt: now - 19 * min,
       isAi: true,
       aiRole: 'bridge',
@@ -370,7 +381,7 @@ export function createSeedRoomState(roomId) {
       authorId: 'seed_mara',
       authorName: 'Mara K.',
       authorRole: 'host',
-      text: 'Hey Amira! Sehr gerne – bis Winterthur können wir kurz plaudern, bevor die ruhige Lernphase startet. Ich winke dir am Eingang Wagen 7!',
+      text: 'Hey Amira! Sehr gerne â€“ bis Winterthur kÃ¶nnen wir kurz plaudern, bevor die ruhige Lernphase startet. Ich winke dir am Eingang Wagen 7!',
       createdAt: now - 16 * min,
       isAi: false,
       aiDisclosure: '',
@@ -378,14 +389,14 @@ export function createSeedRoomState(roomId) {
       isM2MAfterBridge: true,
       moderationTag: 'social_integrative',
       hidden: false,
-      reactions: { '☕': { seed_amira: true } }
+      reactions: { 'â˜•': { seed_amira: true } }
     }
   };
 
   return {
     meta: {
       roomId,
-      label: `${APP_CONFIG.appName} · Live-Raum`,
+      label: `${APP_CONFIG.appName} Â· Live-Raum`,
       activeRouteId: 'zh-sg',
       createdAt: now,
       updatedAt: now
@@ -437,6 +448,7 @@ class CommunityStore {
   constructor() {
     this.mode = 'local';
     this.connectionStatus = 'initializing';
+    this.lastError = '';
     this.roomId = APP_CONFIG.defaultRoomId;
     this.currentUid = null;
     this.roomState = createSeedRoomState(this.roomId);
@@ -476,29 +488,52 @@ class CommunityStore {
     return this.getSnapshot();
   }
 
+  async _connectWithSdkPaths(paths) {
+    const [appMod, authMod, dbMod] = await Promise.all([
+      import(paths.firebaseApp),
+      import(paths.firebaseAuth),
+      import(paths.firebaseDatabase)
+    ]);
+
+    const app = appMod.getApps().length
+      ? appMod.getApp()
+      : appMod.initializeApp(FIREBASE_CONFIG);
+
+    const auth = authMod.getAuth(app);
+    const db = dbMod.getDatabase(app);
+    const cred = await authMod.signInAnonymously(auth);
+    return { app, auth, db, dbMod, uid: cred.user.uid };
+  }
+
   async _initFirebase() {
+    let conn = null;
+    let firstErr = null;
+
+    // 1. Versuch: Lokale Zero-CDN-Dateien aus vendor/firebase/
     try {
-      const [appMod, authMod, dbMod] = await Promise.all([
-        import(APP_CONFIG.vendorPaths.firebaseApp),
-        import(APP_CONFIG.vendorPaths.firebaseAuth),
-        import(APP_CONFIG.vendorPaths.firebaseDatabase)
-      ]);
+      conn = await this._connectWithSdkPaths(APP_CONFIG.vendorPaths);
+    } catch (err) {
+      firstErr = err;
+      // 2. Versuch: Offizielle konsistente ESM-Module (verhindert Dual-Module-Fehler,
+      // falls vendor/firebase/ fehlt oder unpatched gstatic-Sub-Imports enthÃ¤lt)
+      try {
+        conn = await this._connectWithSdkPaths(GSTATIC_FIREBASE_URLS);
+      } catch (err2) {
+        this.lastError = err2?.message || firstErr?.message || 'Firebase Auth/Init fehlgeschlagen';
+        console.warn('[Campus Commuters] Firebase nicht verfÃ¼gbar â€“ wechsle auf lokalen Sync:', this.lastError);
+        return false;
+      }
+    }
 
-      const app = appMod.getApps().length
-        ? appMod.getApp()
-        : appMod.initializeApp(FIREBASE_CONFIG);
-
-      const auth = authMod.getAuth(app);
-      const db = dbMod.getDatabase(app);
-
-      const cred = await authMod.signInAnonymously(auth);
-      this.currentUid = cred.user.uid;
-      this.firebase = { app, auth, db, dbMod };
-
+    try {
+      this.currentUid = conn.uid;
+      this.firebase = { app: conn.app, auth: conn.auth, db: conn.db, dbMod: conn.dbMod };
+      this.lastError = '';
       await this._attachFirebaseRoom(this.roomId);
       return true;
     } catch (err) {
-      console.warn('[Campus Commuters] Firebase nicht verfügbar – wechsle auf lokalen Sync:', err?.message || err);
+      this.lastError = err?.message || 'Firebase Raum-Verbindung fehlgeschlagen';
+      console.warn('[Campus Commuters] Firebase Raum-Fehler:', this.lastError);
       return false;
     }
   }
@@ -513,10 +548,15 @@ class CommunityStore {
     const { db, dbMod } = this.firebase;
     const roomRef = dbMod.ref(db, `rooms/${roomId}`);
 
-    const snap = await dbMod.get(roomRef);
-    if (!snap.exists()) {
-      const seed = createSeedRoomState(roomId);
-      await dbMod.set(roomRef, seed);
+    // Initiales Seeding (nicht-fatal, falls Regeln nur Kind-Schreibzugriffe erlauben)
+    try {
+      const snap = await dbMod.get(roomRef);
+      if (!snap.exists()) {
+        const seed = createSeedRoomState(roomId);
+        await dbMod.set(roomRef, seed);
+      }
+    } catch (seedErr) {
+      console.warn('[Campus Commuters] Initiales Raum-Seeding Ã¼bersprungen:', seedErr?.message || seedErr);
     }
 
     this.unsubFirebase = dbMod.onValue(
@@ -531,6 +571,7 @@ class CommunityStore {
         this._emit();
       },
       (err) => {
+        this.lastError = err?.message || 'Firebase Lese-Fehler';
         console.warn('[Campus Commuters] Firebase Listener-Fehler:', err);
         this.connectionStatus = 'offline';
         this._emit();
@@ -622,14 +663,14 @@ class CommunityStore {
     const base = createSeedRoomState(roomId);
     return {
       meta: { ...base.meta, ...(raw.meta || {}), roomId },
-      users: raw.users || {},
-      checkins: raw.checkins || {},
-      rituals: raw.rituals || base.rituals,
-      events: raw.events || base.events,
-      messages: raw.messages || {},
+      users: raw.users && Object.keys(raw.users).length ? raw.users : base.users,
+      checkins: raw.checkins && Object.keys(raw.checkins).length ? raw.checkins : base.checkins,
+      rituals: raw.rituals && Object.keys(raw.rituals).length ? raw.rituals : base.rituals,
+      events: raw.events && Object.keys(raw.events).length ? raw.events : base.events,
+      messages: raw.messages && Object.keys(raw.messages).length ? raw.messages : base.messages,
       socialGraph: {
-        follows: raw.socialGraph?.follows || {},
-        connections: raw.socialGraph?.connections || {}
+        follows: raw.socialGraph?.follows || base.socialGraph.follows,
+        connections: raw.socialGraph?.connections || base.socialGraph.connections
       },
       reports: raw.reports || {},
       analytics: { ...base.analytics, ...(raw.analytics || {}) }
@@ -658,6 +699,7 @@ class CommunityStore {
     return {
       mode: this.mode,
       connectionStatus: this.connectionStatus,
+      lastError: this.lastError,
       roomId: this.roomId,
       currentUid: this.currentUid,
       me,
@@ -685,12 +727,17 @@ class CommunityStore {
     const now = Date.now();
     if (this.mode === 'firebase' && this.firebase) {
       const { db, dbMod } = this.firebase;
-      const updates = {
-        [`rooms/${this.roomId}/${subPath}`]: value,
-        [`rooms/${this.roomId}/meta/updatedAt`]: now
-      };
-      await dbMod.update(dbMod.ref(db), updates);
-      return;
+      try {
+        const targetRef = dbMod.ref(db, `rooms/${this.roomId}/${subPath}`);
+        await dbMod.set(targetRef, value);
+        // meta/updatedAt separat und non-fatal aktualisieren
+        dbMod.set(dbMod.ref(db, `rooms/${this.roomId}/meta/updatedAt`), now).catch(() => {});
+        return;
+      } catch (err) {
+        this.lastError = err?.message || 'Firebase Schreibfehler';
+        console.error('[Campus Commuters] Firebase Write fehlgeschlagen:', subPath, err);
+        throw err;
+      }
     }
 
     const parts = subPath.split('/').filter(Boolean);
@@ -991,7 +1038,7 @@ class CommunityStore {
     return msg;
   }
 
-  async toggleReaction(msgId, emoji = '👍') {
+  async toggleReaction(msgId, emoji = 'ðŸ‘') {
     const msg = this.roomState.messages?.[msgId];
     if (!msg || !this.currentUid) return;
     const hasReacted = Boolean(msg.reactions?.[emoji]?.[this.currentUid]);
@@ -1013,8 +1060,8 @@ class CommunityStore {
     const match = candidates[0] || users.find((u) => u.role === 'host' && u.uid !== sourceMsg.authorId);
     const id = uid('msg_ai');
     const bridgeText = match
-      ? `KI-Vermittlung (Art. 50 KI-VO): Ich beantworte das nicht selbst, sondern hole @${match.displayName} (${match.role === 'host' ? 'Streckenhost' : 'Mitpendelnd'}, ${match.boardingStation}) dazu – ihr fahrt dieselbe Strecke! Ich ziehe mich ab hier wieder aus dem Gespräch zurück.`
-      : `KI-Vermittlung (Art. 50 KI-VO): Wer auf dieser Strecke kann ${sourceMsg.authorName} kurz weiterhelfen? Ich halte mich danach aus dem Gespräch heraus.`;
+      ? `KI-Vermittlung (Art. 50 KI-VO): Ich beantworte das nicht selbst, sondern hole @${match.displayName} (${match.role === 'host' ? 'Streckenhost' : 'Mitpendelnd'}, ${match.boardingStation}) dazu â€“ ihr fahrt dieselbe Strecke! Ich ziehe mich ab hier wieder aus dem GesprÃ¤ch zurÃ¼ck.`
+      : `KI-Vermittlung (Art. 50 KI-VO): Wer auf dieser Strecke kann ${sourceMsg.authorName} kurz weiterhelfen? Ich halte mich danach aus dem GesprÃ¤ch heraus.`;
 
     const aiMsg = {
       id,
@@ -1072,7 +1119,7 @@ class CommunityStore {
     if (action === 'hide') {
       await this._writePath(`messages/${msgId}/hidden`, true);
       await this._writePath(`messages/${msgId}/moderationNote`, sanitizeText(
-        customNote || 'Verborgener Beitrag wegen Netiquette-Verstoss. Einspruch an Streckenhosts möglich.',
+        customNote || 'Verborgener Beitrag wegen Netiquette-Verstoss. Einspruch an Streckenhosts mÃ¶glich.',
         240
       ));
     } else {
@@ -1175,7 +1222,7 @@ class CommunityStore {
         intent: fullUser.intent || 'lernen',
         wagon: 'Wagen 7, Oberdeck',
         topic: fullUser.topic || '',
-        boardingStation: fullUser.boardingStation || 'Zürich HB',
+        boardingStation: fullUser.boardingStation || 'ZÃ¼rich HB',
         visible: fullUser.intent !== 'mitfahren',
         isSimulated: true,
         updatedAt: Date.now()
