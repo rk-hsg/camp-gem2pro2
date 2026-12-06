@@ -1,5 +1,5 @@
 /**
- * Campus Commuters – Haupt-Controller, Router, Views & Beamer-Modus
+ * Campus Commuters â€“ Haupt-Controller, Router, Views & Beamer-Modus
  * HSG-Kurs 9,012 Community Management (Prof. Dr. Vera Lenz-Kesekamp, HS26)
  */
 
@@ -37,16 +37,16 @@ const WAGONS = [
   'Wagen 7, Oberdeck',
   'Wagen 6, Ruhezone',
   'Wagen 5, Vierertisch',
-  'Wagen 3, Bistro-Nähe',
+  'Wagen 3, Bistro-NÃ¤he',
   'Wagen 2, Oberdeck'
 ];
 
 const WAITLIST_AXES = [
-  { id: 'rj-sg', label: 'Rapperswil ↔ St. Gallen (VAE)', baseVotes: 19 },
-  { id: 'chur-sg', label: 'Chur / Sargans ↔ St. Gallen (IR 13)', baseVotes: 14 },
-  { id: 'kn-sg', label: 'Konstanz / Romanshorn ↔ St. Gallen (RE)', baseVotes: 11 },
-  { id: 'bs-sg', label: 'Basel / Aarau ↔ St. Gallen (IC)', baseVotes: 9 },
-  { id: 'be-sg', label: 'Bern ↔ St. Gallen (IC 1)', baseVotes: 16 }
+  { id: 'rj-sg', label: 'Rapperswil â†” St. Gallen (VAE)', baseVotes: 19 },
+  { id: 'chur-sg', label: 'Chur / Sargans â†” St. Gallen (IR 13)', baseVotes: 14 },
+  { id: 'kn-sg', label: 'Konstanz / Romanshorn â†” St. Gallen (RE)', baseVotes: 11 },
+  { id: 'bs-sg', label: 'Basel / Aarau â†” St. Gallen (IC)', baseVotes: 9 },
+  { id: 'be-sg', label: 'Bern â†” St. Gallen (IC 1)', baseVotes: 16 }
 ];
 
 const modules = {
@@ -75,59 +75,59 @@ async function loadOptionalModules() {
 const FALLBACK_THEORY = {
   purpose: {
     id: 'purpose',
-    chapter: '1. Einführung & Motivation',
+    chapter: '1. EinfÃ¼hrung & Motivation',
     title: 'Purpose & verbindendes Element',
-    source: 'Feverbee (2010); VL01 S. 11–13 & 30',
-    summary: 'Das verbindende Element («gleiche Strecke, gleiche Zeit, gleiche Lücke im Campusleben») nutzt vorhandene Pendelzeit statt Extra-Zeit zu fordern.',
+    source: 'Feverbee (2010); VL01 S. 11â€“13 & 30',
+    summary: 'Das verbindende Element (Â«gleiche Strecke, gleiche Zeit, gleiche LÃ¼cke im CampuslebenÂ») nutzt vorhandene Pendelzeit statt Extra-Zeit zu fordern.',
     implementation: 'Hero-Claim, streckenbasierter Einstieg und Lernzug-Ritual machen den Purpose in unter 30 Sekunden erlebbar.'
   },
   personas_90_9_1: {
     id: 'personas_90_9_1',
     chapter: '2. Zielgruppe & Kritische Masse',
     title: '90-9-1 vs. 70-20-10 & Kritische Masse',
-    source: 'Nielsen (2006); Schneider; Rogers (2003); VL01 S. 27–33',
-    summary: 'Auch Lurker profitieren von Informationen und stärken den Social Proof; ab der kritischen Masse werden Netzwerkeffekte selbsttragend.',
-    implementation: '«Nur mitfahren» gibt Lurkern eine legitime Rolle ohne Interaktionsdruck; der Kritische-Masse-Balken macht Wachstum transparent.'
+    source: 'Nielsen (2006); Schneider; Rogers (2003); VL01 S. 27â€“33',
+    summary: 'Auch Lurker profitieren von Informationen und stÃ¤rken den Social Proof; ab der kritischen Masse werden Netzwerkeffekte selbsttragend.',
+    implementation: 'Â«Nur mitfahrenÂ» gibt Lurkern eine legitime Rolle ohne Interaktionsdruck; der Kritische-Masse-Balken macht Wachstum transparent.'
   },
   profile_levels: {
     id: 'profile_levels',
     chapter: '2. Zielgruppe & Plattformabbildung',
     title: '3 Profilebenen & Social Graph',
-    source: 'VL01 S. 35 & 40–41',
-    summary: 'Jedes Mitglied hat ein persönliches Profil, ein öffentliches Profil und ein System-Profil sowie wechselseitige (Freundschafts-) und einseitige (Audience-)Beziehungen.',
-    implementation: 'Sichtbare Trennung der 3 Ebenen im Profil-Tab, «Host folgen» (Audiencegraph) und «Vernetzen» (Freundschaftsgraph).'
+    source: 'VL01 S. 35 & 40â€“41',
+    summary: 'Jedes Mitglied hat ein persÃ¶nliches Profil, ein Ã¶ffentliches Profil und ein System-Profil sowie wechselseitige (Freundschafts-) und einseitige (Audience-)Beziehungen.',
+    implementation: 'Sichtbare Trennung der 3 Ebenen im Profil-Tab, Â«Host folgenÂ» (Audiencegraph) und Â«VernetzenÂ» (Freundschaftsgraph).'
   },
   lifecycle: {
     id: 'lifecycle',
     chapter: '2. Zielgruppe & Rollen',
     title: 'Rollen & Membership Life Cycle',
-    source: 'Hinchcliffe / VL02 S. 12–15; Preece (2000)',
-    summary: 'Mitglieder wandern von Peripheral (Beobachter:in) über Inbound und Insider bis zu Veteran (Streckenhost).',
-    implementation: 'Dynamischer Life-Cycle-Tracker im Profil und einfache Übernahme der Streckenhost-Rolle.'
+    source: 'Hinchcliffe / VL02 S. 12â€“15; Preece (2000)',
+    summary: 'Mitglieder wandern von Peripheral (Beobachter:in) Ã¼ber Inbound und Insider bis zu Veteran (Streckenhost).',
+    implementation: 'Dynamischer Life-Cycle-Tracker im Profil und einfache Ãœbernahme der Streckenhost-Rolle.'
   },
   bki_matrix: {
     id: 'bki_matrix',
     chapter: '3. & 4. Kommunikations- & Informationsdesign',
-    title: 'BKI-Matrix & synchrone/asynchrone Kanäle',
-    source: 'VL02 S. 29–30, 34–38 & 66–67',
-    summary: 'Verbindung, Entwicklung und Aktualität werden in synchrone (Zug-Chat) und asynchrone (Streckenchat, Ritual, Stammtisch) Kanäle übersetzt.',
-    implementation: 'Temporärer Zug-Chat für spontane Koordination im Zug plus persistente Streckengruppe für Rituale.'
+    title: 'BKI-Matrix & synchrone/asynchrone KanÃ¤le',
+    source: 'VL02 S. 29â€“30, 34â€“38 & 66â€“67',
+    summary: 'Verbindung, Entwicklung und AktualitÃ¤t werden in synchrone (Zug-Chat) und asynchrone (Streckenchat, Ritual, Stammtisch) KanÃ¤le Ã¼bersetzt.',
+    implementation: 'TemporÃ¤rer Zug-Chat fÃ¼r spontane Koordination im Zug plus persistente Streckengruppe fÃ¼r Rituale.'
   },
   moderation_governance: {
     id: 'moderation_governance',
     chapter: '3. Kommunikationsdesign & Governance',
     title: 'Empowerment-Moderation & Governance',
-    source: 'Ziegele & Heinbach (2021); Matias (2019); Kraut & Resnick (2012); VL02 S. 22–24 & 32–33',
-    summary: 'Klare Netiquette, Meldeverfahren und bestärkende Moderation (Strukturgeber, Vorbild, Offenes Ohr) schützen vor Cues-Filtered-Out-Enthemmung.',
+    source: 'Ziegele & Heinbach (2021); Matias (2019); Kraut & Resnick (2012); VL02 S. 22â€“24 & 32â€“33',
+    summary: 'Klare Netiquette, Meldeverfahren und bestÃ¤rkende Moderation (Strukturgeber, Vorbild, Offenes Ohr) schÃ¼tzen vor Cues-Filtered-Out-Enthemmung.',
     implementation: 'Netiquette-Zustimmung im Onboarding, Ton-Reflexion vor dem Senden, Melde-/Blockierfunktion und Empowerment-Templates.'
   },
   ai_bridge: {
     id: 'ai_bridge',
-    chapter: '3. Kommunikationsdesign · Gastvortrag',
-    title: 'KI als Brücke statt Ersatz & Art. 50 KI-VO',
+    chapter: '3. Kommunikationsdesign Â· Gastvortrag',
+    title: 'KI als BrÃ¼cke statt Ersatz & Art. 50 KI-VO',
     source: 'Kai Jansen (13.11.2026); Verordnung (EU) 2024/1689 Art. 50',
-    summary: 'Ein guter Community-Bot beantwortet Fragen nicht selbst (Knotenpunkt), sondern verknüpft Menschen und tritt zurück. Gemessen werden Mensch-zu-Mensch-Antworten.',
-    implementation: 'Kennzeichnungspflichtiger Brücken-Bot («Strecken-Brücke KI») + M2M-Quote im Beamer-Dashboard.'
+    summary: 'Ein guter Community-Bot beantwortet Fragen nicht selbst (Knotenpunkt), sondern verknÃ¼pft Menschen und tritt zurÃ¼ck. Gemessen werden Mensch-zu-Mensch-Antworten.',
+    implementation: 'Kennzeichnungspflichtiger BrÃ¼cken-Bot (Â«Strecken-BrÃ¼cke KIÂ») + M2M-Quote im Beamer-Dashboard.'
   },
   privacy_design: {
     id: 'privacy_design',
@@ -135,15 +135,15 @@ const FALLBACK_THEORY = {
     title: 'Privacy by Design & revDSG',
     source: 'EDPB; VL02 S. 24; Pitchfolien S. 7',
     summary: 'Datensparsamkeit schafft emotionale Sicherheit: Kein Live-GPS-Tracking, anonymes Mitfahren und volle Datenkontrolle.',
-    implementation: 'Kartenpositionen basieren rein auf Fahrplänen/Bahnhöfen; «Nur mitfahren» bleibt unsichtbar; 1-Klick-Datenlöschung im Profil.'
+    implementation: 'Kartenpositionen basieren rein auf FahrplÃ¤nen/BahnhÃ¶fen; Â«Nur mitfahrenÂ» bleibt unsichtbar; 1-Klick-DatenlÃ¶schung im Profil.'
   },
   nudging: {
     id: 'nudging',
     chapter: '6. Community Management',
     title: 'Digital Nudging & Hooked statt Addictive Design',
-    source: 'Weinmann et al. (2016); Fogg (2009); Eyal (2014); VL03 S. 40–55',
-    summary: 'Transparente, abschaltbare Choice-Architektur und Reibungsabbau (1-Tap-Aktionen) fördern echte Gewohnheiten ohne Suchtmechaniken.',
-    implementation: 'Abschaltbare Streaks/Nudges im Profil, kein Endlos-Scrollen, keine künstliche FOMO.'
+    source: 'Weinmann et al. (2016); Fogg (2009); Eyal (2014); VL03 S. 40â€“55',
+    summary: 'Transparente, abschaltbare Choice-Architektur und Reibungsabbau (1-Tap-Aktionen) fÃ¶rdern echte Gewohnheiten ohne Suchtmechaniken.',
+    implementation: 'Abschaltbare Streaks/Nudges im Profil, kein Endlos-Scrollen, keine kÃ¼nstliche FOMO.'
   }
 };
 
@@ -184,7 +184,7 @@ const uiState = {
     intent: 'lernen',
     topic: '',
     routeId: 'zh-sg',
-    boardingStation: 'Zürich HB',
+    boardingStation: 'ZÃ¼rich HB',
     stationQuery: '',
     stationResults: [],
     departures: [],
@@ -227,7 +227,7 @@ function showToast(message, variant = 'default') {
 }
 
 function theoryChipHtml(id, label = 'Warum so?') {
-  return `<button type="button" class="theory-chip" data-theory-id="${escapeHtml(id)}" title="Theorie-Hintergrund aus HSG 9,012 anzeigen">🎓 ${escapeHtml(label)}</button>`;
+  return `<button type="button" class="theory-chip" data-theory-id="${escapeHtml(id)}" title="Theorie-Hintergrund aus HSG 9,012 anzeigen">ðŸŽ“ ${escapeHtml(label)}</button>`;
 }
 
 function parseRouteFromHash() {
@@ -320,7 +320,8 @@ function renderCurrentView() {
 function updateHeaderStatus() {
   const badge = document.getElementById('header-sync-badge');
   if (!badge || !uiState.snapshot) return;
-  const { mode, connectionStatus } = uiState.snapshot;
+  const { mode, connectionStatus, lastError } = uiState.snapshot;
+  if (lastError) badge.title = `Firebase-Hinweis: ${lastError}`;
   const label = badge.querySelector('.sync-label');
 
   badge.classList.remove('sync-pill--live', 'sync-pill--local', 'sync-pill--offline');
@@ -394,15 +395,15 @@ function renderJoinView(container) {
     <section class="card card--hero">
       <div class="card-head">
         <div>
-          <span class="card-kicker">${escapeHtml(APP_CONFIG.institution)} · ${escapeHtml(APP_CONFIG.courseCode)}</span>
+          <span class="card-kicker">${escapeHtml(APP_CONFIG.institution)} Â· ${escapeHtml(APP_CONFIG.courseCode)}</span>
           <h1 style="margin:4px 0 0; font-size:1.55rem; letter-spacing:-0.03em;">${escapeHtml(APP_CONFIG.appName)}</h1>
-          <p class="card-subtitle">«${escapeHtml(APP_CONFIG.claim)}»</p>
+          <p class="card-subtitle">Â«${escapeHtml(APP_CONFIG.claim)}Â»</p>
         </div>
         ${theoryChipHtml('purpose', 'Purpose')}
       </div>
 
       <p style="margin:10px 0 0; font-size:0.9rem; opacity:0.92;">
-        Verbinde dich mit HSG-Studierenden auf derselben Zugstrecke – zum ruhigen Lernen, lockeren Reden oder anonymen Mitfahren. Kein Passwort, kein Live-GPS.
+        Verbinde dich mit HSG-Studierenden auf derselben Zugstrecke â€“ zum ruhigen Lernen, lockeren Reden oder anonymen Mitfahren. Kein Passwort, kein Live-GPS.
       </p>
 
       <div class="hero-stats-grid">
@@ -421,8 +422,8 @@ function renderJoinView(container) {
       </div>
 
       <div class="btn-row">
-        ${!w.started ? `<button type="button" class="btn btn--secondary btn--block" id="btn-start-wizard">🚆 In 30 Sekunden einsteigen</button>` : ''}
-        ${me ? `<button type="button" class="btn btn--ghost btn--block" style="color:#fff; border-color:rgba(255,255,255,0.4);" data-nav="#/heute">Weiter zu meinem Zug (${escapeHtml(me.displayName)}) →</button>` : ''}
+        ${!w.started ? `<button type="button" class="btn btn--secondary btn--block" id="btn-start-wizard">ðŸš† In 30 Sekunden einsteigen</button>` : ''}
+        ${me ? `<button type="button" class="btn btn--ghost btn--block" style="color:#fff; border-color:rgba(255,255,255,0.4);" data-nav="#/heute">Weiter zu meinem Zug (${escapeHtml(me.displayName)}) â†’</button>` : ''}
       </div>
     </section>
   `;
@@ -434,18 +435,18 @@ function renderJoinView(container) {
         <div class="card-head">
           <div>
             <span class="card-kicker">Warum Campus Commuters?</span>
-            <h2 class="card-title">8 Stunden pro Woche im Zug – endlich sinnvoll vernetzt</h2>
+            <h2 class="card-title">8 Stunden pro Woche im Zug â€“ endlich sinnvoll vernetzt</h2>
           </div>
           ${theoryChipHtml('bki_matrix', 'BKI-Matrix')}
         </div>
         <ul style="margin:8px 0 14px; padding-left:18px; font-size:0.88rem; color:var(--ink-muted);">
-          <li><strong>Klar signalisierte Absicht:</strong> Du siehst sofort, wer lernen, reden oder in Ruhe mitfahren möchte.</li>
-          <li><strong>Fester Lernzug &amp; Rituale:</strong> Jeden Dienstag 07:07 IC 1 ab Zürich HB (Wagen 7, Oberdeck).</li>
-          <li><strong>Privacy by Design:</strong> «Nur mitfahren» bleibt unsichtbar; es wird nie ein Live-GPS gespeichert.</li>
+          <li><strong>Klar signalisierte Absicht:</strong> Du siehst sofort, wer lernen, reden oder in Ruhe mitfahren mÃ¶chte.</li>
+          <li><strong>Fester Lernzug &amp; Rituale:</strong> Jeden Dienstag 07:07 IC 1 ab ZÃ¼rich HB (Wagen 7, Oberdeck).</li>
+          <li><strong>Privacy by Design:</strong> Â«Nur mitfahrenÂ» bleibt unsichtbar; es wird nie ein Live-GPS gespeichert.</li>
         </ul>
         <div class="btn-row">
           <button type="button" class="btn btn--primary" id="btn-start-wizard-2">Onboarding starten (5 Schritte)</button>
-          <button type="button" class="btn btn--ghost" data-nav="#/beamer">📽️ Beamer-Modus</button>
+          <button type="button" class="btn btn--ghost" data-nav="#/beamer">ðŸ“½ï¸ Beamer-Modus</button>
         </div>
       </section>
     `;
@@ -468,10 +469,10 @@ function renderJoinView(container) {
   let stepContent = '';
   if (w.step === 1) {
     stepContent = `
-      <span class="card-kicker">Schritt 1 von 5 · Wer bist du?</span>
-      <h2 class="card-title" style="margin-bottom:12px;">Kurzprofil für deine Pendelstrecke</h2>
+      <span class="card-kicker">Schritt 1 von 5 Â· Wer bist du?</span>
+      <h2 class="card-title" style="margin-bottom:12px;">Kurzprofil fÃ¼r deine Pendelstrecke</h2>
       <div class="field">
-        <label for="wiz-name">Vorname &amp; Kürzel (z. B. Lea B.)</label>
+        <label for="wiz-name">Vorname &amp; KÃ¼rzel (z. B. Lea B.)</label>
         <input id="wiz-name" class="input" type="text" maxlength="40" placeholder="z. B. Lea B." value="${escapeHtml(w.displayName)}">
       </div>
       <div class="field">
@@ -489,14 +490,14 @@ function renderJoinView(container) {
     stepContent = `
       <div class="card-head">
         <div>
-          <span class="card-kicker">Schritt 2 von 5 · Deine Absicht</span>
-          <h2 class="card-title">Wie möchtest du heute pendeln?</h2>
+          <span class="card-kicker">Schritt 2 von 5 Â· Deine Absicht</span>
+          <h2 class="card-title">Wie mÃ¶chtest du heute pendeln?</h2>
         </div>
         ${theoryChipHtml('personas_90_9_1', 'Lurker-Schutz')}
       </div>
       <div class="intent-card-grid">
         ${Object.values(INTENTS).map((item) => {
-          const icon = item.id === 'lernen' ? '📚' : item.id === 'reden' ? '☕' : '🎧';
+          const icon = item.id === 'lernen' ? 'ðŸ“š' : item.id === 'reden' ? 'â˜•' : 'ðŸŽ§';
           return `
             <button type="button" class="intent-option ${w.intent === item.id ? 'active' : ''}" data-wiz-intent="${item.id}">
               <span class="intent-option-icon">${icon}</span>
@@ -515,7 +516,7 @@ function renderJoinView(container) {
         </div>
       ` : `
         <div class="card card--privacy" style="margin-top:12px; margin-bottom:0; padding:11px;">
-          <small>🔒 <strong>Anonymität aktiv:</strong> Dein Name erscheint nicht in der Zugliste. Du zählst nur im anonymen Zähler («Nur mitfahren») und kannst trotzdem alle Tipps mitlesen.</small>
+          <small>ðŸ”’ <strong>AnonymitÃ¤t aktiv:</strong> Dein Name erscheint nicht in der Zugliste. Du zÃ¤hlst nur im anonymen ZÃ¤hler (Â«Nur mitfahrenÂ») und kannst trotzdem alle Tipps mitlesen.</small>
         </div>
       `}
     `;
@@ -529,17 +530,17 @@ function renderJoinView(container) {
     stepContent = `
       <div class="card-head">
         <div>
-          <span class="card-kicker">Schritt 3 von 5 · Dein Einstiegsbahnhof</span>
+          <span class="card-kicker">Schritt 3 von 5 Â· Dein Einstiegsbahnhof</span>
           <h2 class="card-title">Wo steigst du ein?</h2>
         </div>
         ${theoryChipHtml('privacy_design', 'Kein Live-GPS')}
       </div>
       <div class="btn-row" style="margin-bottom:10px;">
-        <button type="button" class="btn btn--secondary btn--sm" id="btn-wiz-gps">📍 Nächsten Bahnhof per GPS vorschlagen</button>
+        <button type="button" class="btn btn--secondary btn--sm" id="btn-wiz-gps">ðŸ“ NÃ¤chsten Bahnhof per GPS vorschlagen</button>
       </div>
       <div class="field">
         <label for="wiz-station-search">Bahnhof suchen</label>
-        <input id="wiz-station-search" class="input" type="search" placeholder="z. B. Zürich HB, Winterthur, Wil SG, Rapperswil…" value="${escapeHtml(w.stationQuery)}">
+        <input id="wiz-station-search" class="input" type="search" placeholder="z. B. ZÃ¼rich HB, Winterthur, Wil SG, Rapperswilâ€¦" value="${escapeHtml(w.stationQuery)}">
       </div>
       <div class="chip-group" style="margin-bottom:10px;">
         ${filteredStops.map((s) => `
@@ -548,29 +549,29 @@ function renderJoinView(container) {
           </button>
         `).join('')}
       </div>
-      <small style="color:var(--ink-muted);">Gewählt: <strong>${escapeHtml(w.boardingStation)}</strong> · GPS wird nur lokal für den Vorschlag genutzt und nie gespeichert.</small>
+      <small style="color:var(--ink-muted);">GewÃ¤hlt: <strong>${escapeHtml(w.boardingStation)}</strong> Â· GPS wird nur lokal fÃ¼r den Vorschlag genutzt und nie gespeichert.</small>
     `;
   } else if (w.step === 4) {
     const trains = w.departures.length ? w.departures : DEFAULT_TRAINS.filter((t) => t.routeId === w.routeId);
     const checkins = uiState.snapshot.state.checkins || {};
     stepContent = `
-      <span class="card-kicker">Schritt 4 von 5 · Live-Abfahrten ab ${escapeHtml(w.boardingStation)}</span>
+      <span class="card-kicker">Schritt 4 von 5 Â· Live-Abfahrten ab ${escapeHtml(w.boardingStation)}</span>
       <h2 class="card-title" style="margin-bottom:10px;">Welchen Zug nimmst du?</h2>
-      ${w.loadingDepartures ? '<p style="color:var(--ink-muted);">Lade Abfahrten…</p>' : `
+      ${w.loadingDepartures ? '<p style="color:var(--ink-muted);">Lade Abfahrtenâ€¦</p>' : `
         <div class="departure-list">
           ${trains.map((t) => {
             const count = Object.keys(checkins[t.id] || {}).length;
             return `
               <button type="button" class="departure-item ${w.trainId === t.id ? 'active' : ''}" data-wiz-train="${escapeHtml(t.id)}" data-wiz-route="${escapeHtml(t.routeId || w.routeId)}">
                 <div>
-                  <div><span class="departure-line">${escapeHtml(t.line)}</span><span class="departure-time">${escapeHtml(t.departure)} → ${escapeHtml(t.arrival)}</span></div>
+                  <div><span class="departure-line">${escapeHtml(t.line)}</span><span class="departure-time">${escapeHtml(t.departure)} â†’ ${escapeHtml(t.arrival)}</span></div>
                   <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:2px;">
-                    ${escapeHtml(t.from)} → ${escapeHtml(t.to)} · ${escapeHtml(t.platform || 'Gleis n/a')} · ${t.durationMin || 65} Min.
+                    ${escapeHtml(t.from)} â†’ ${escapeHtml(t.to)} Â· ${escapeHtml(t.platform || 'Gleis n/a')} Â· ${t.durationMin || 65} Min.
                   </div>
                 </div>
                 <div style="text-align:right;">
                   <span class="badge ${count > 0 ? 'badge--primary' : ''}">${count} an Bord</span>
-                  ${t.isRitualTrain ? '<div style="font-size:0.7rem; color:var(--primary); font-weight:700; margin-top:3px;">★ Lernzug</div>' : ''}
+                  ${t.isRitualTrain ? '<div style="font-size:0.7rem; color:var(--primary); font-weight:700; margin-top:3px;">â˜… Lernzug</div>' : ''}
                 </div>
               </button>
             `;
@@ -582,13 +583,13 @@ function renderJoinView(container) {
     stepContent = `
       <div class="card-head">
         <div>
-          <span class="card-kicker">Schritt 5 von 5 · Wagen &amp; Spielregeln</span>
+          <span class="card-kicker">Schritt 5 von 5 Â· Wagen &amp; Spielregeln</span>
           <h2 class="card-title">Fast an Bord!</h2>
         </div>
         ${theoryChipHtml('moderation_governance', 'Governance')}
       </div>
       <div class="field">
-        <label>Wagenbereich wählen (Orientierung statt GPS)</label>
+        <label>Wagenbereich wÃ¤hlen (Orientierung statt GPS)</label>
         <div class="chip-group">
           ${WAGONS.map((wg) => `
             <button type="button" class="choice-chip ${w.wagon === wg ? 'active' : ''}" data-wiz-wagon="${escapeHtml(wg)}">${escapeHtml(wg)}</button>
@@ -598,9 +599,9 @@ function renderJoinView(container) {
       <div class="gov-item" style="margin-top:12px;">
         <strong>Kurzfassung Netiquette &amp; Datenschutz:</strong>
         <ul style="margin:6px 0 0; padding-left:18px; font-size:0.82rem; color:var(--ink-muted);">
-          <li>Respektvoller Umgang im Chat und im Zug – Kopfhörer &amp; «Nur mitfahren» werden respektiert.</li>
-          <li>Kein Live-Standort, jederzeit 1-Klick-Löschung im Profil (revDSG).</li>
-          <li>KI-Vermittlung wird gemäss Art. 50 KI-VO klar gekennzeichnet.</li>
+          <li>Respektvoller Umgang im Chat und im Zug â€“ KopfhÃ¶rer &amp; Â«Nur mitfahrenÂ» werden respektiert.</li>
+          <li>Kein Live-Standort, jederzeit 1-Klick-LÃ¶schung im Profil (revDSG).</li>
+          <li>KI-Vermittlung wird gemÃ¤ss Art. 50 KI-VO klar gekennzeichnet.</li>
         </ul>
       </div>
       <label class="checkbox-card" style="margin-top:10px;">
@@ -616,10 +617,10 @@ function renderJoinView(container) {
       <div class="wizard-stepper">${dotsHtml}</div>
       ${stepContent}
       <div class="btn-row" style="margin-top:16px; justify-content:space-between;">
-        <button type="button" class="btn btn--ghost" id="btn-wiz-prev">${w.step === 1 ? 'Abbrechen' : '← Zurück'}</button>
+        <button type="button" class="btn btn--ghost" id="btn-wiz-prev">${w.step === 1 ? 'Abbrechen' : 'â† ZurÃ¼ck'}</button>
         ${w.step < 5
-          ? `<button type="button" class="btn btn--primary" id="btn-wiz-next">Weiter →</button>`
-          : `<button type="button" class="btn btn--primary" id="btn-wiz-finish" ${w.governanceAccepted ? '' : 'disabled'}>🚆 Einchecken &amp; losfahren</button>`
+          ? `<button type="button" class="btn btn--primary" id="btn-wiz-next">Weiter â†’</button>`
+          : `<button type="button" class="btn btn--primary" id="btn-wiz-finish" ${w.governanceAccepted ? '' : 'disabled'}>ðŸš† Einchecken &amp; losfahren</button>`
         }
       </div>
     </section>
@@ -652,10 +653,10 @@ function renderJoinView(container) {
 
   container.querySelector('#btn-wiz-gps')?.addEventListener('click', () => {
     if (!navigator.geolocation) {
-      showToast('GPS in diesem Browser nicht verfügbar – bitte Bahnhof tippen.', 'warn');
+      showToast('GPS in diesem Browser nicht verfÃ¼gbar â€“ bitte Bahnhof tippen.', 'warn');
       return;
     }
-    showToast('Ermittle nächsten Bahnhof lokal…');
+    showToast('Ermittle nÃ¤chsten Bahnhof lokalâ€¦');
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
@@ -675,11 +676,11 @@ function renderJoinView(container) {
         if (nearest) {
           uiState.wizard.boardingStation = nearest.name;
           if (nearest.routeId) uiState.wizard.routeId = nearest.routeId;
-          showToast(`Nächster Bahnhof erkannt: ${nearest.name}`);
+          showToast(`NÃ¤chster Bahnhof erkannt: ${nearest.name}`);
           renderCurrentView();
         }
       },
-      () => showToast('Standortfreigabe abgelehnt – wähle deinen Bahnhof manuell.', 'warn'),
+      () => showToast('Standortfreigabe abgelehnt â€“ wÃ¤hle deinen Bahnhof manuell.', 'warn'),
       { timeout: 6000 }
     );
   });
@@ -716,7 +717,7 @@ function renderJoinView(container) {
 
   container.querySelector('#btn-wiz-next')?.addEventListener('click', async () => {
     if (uiState.wizard.step === 1 && !uiState.wizard.displayName.trim()) {
-      showToast('Bitte gib einen Vornamen oder ein Kürzel ein.', 'warn');
+      showToast('Bitte gib einen Vornamen oder ein KÃ¼rzel ein.', 'warn');
       return;
     }
     uiState.wizard.step += 1;
@@ -754,7 +755,7 @@ function renderJoinView(container) {
     uiState.selectedRouteId = wNow.routeId;
     uiState.wizard.started = false;
     uiState.wizard.step = 1;
-    showToast(`Willkommen an Bord, ${wNow.displayName}! 🚆`);
+    showToast(`Willkommen an Bord, ${wNow.displayName}! ðŸš†`);
     navigate('heute');
   });
 }
@@ -798,7 +799,7 @@ function renderHeuteView(container) {
         <h2 class="card-title" style="font-size:1.3rem;">Steig in deinen heutigen HSG-Zug ein</h2>
         <p class="card-subtitle">In 30 Sekunden siehst du, wer aus der HSG heute im selben Zug lernt oder redet.</p>
         <div class="btn-row" style="margin-top:14px;">
-          <button type="button" class="btn btn--secondary" data-nav="#/join">🚆 Onboarding starten</button>
+          <button type="button" class="btn btn--secondary" data-nav="#/join">ðŸš† Onboarding starten</button>
         </div>
       </section>
     `;
@@ -842,16 +843,16 @@ function renderHeuteView(container) {
     <section class="card card--hero">
       <div class="card-head">
         <div>
-          <span class="card-kicker">${escapeHtml(train.direction)} · ${escapeHtml(train.line)} · ${escapeHtml(train.platform || '')}</span>
-          <h1 style="margin:2px 0 0; font-size:1.35rem;">${escapeHtml(train.departure)} ${escapeHtml(train.from)} → ${escapeHtml(train.to)}</h1>
-          <p class="card-subtitle">Ankunft ${escapeHtml(train.arrival)} · ${train.durationMin} Min. · ${escapeHtml(myCheckin?.wagon || train.defaultWagon)}</p>
+          <span class="card-kicker">${escapeHtml(train.direction)} Â· ${escapeHtml(train.line)} Â· ${escapeHtml(train.platform || '')}</span>
+          <h1 style="margin:2px 0 0; font-size:1.35rem;">${escapeHtml(train.departure)} ${escapeHtml(train.from)} â†’ ${escapeHtml(train.to)}</h1>
+          <p class="card-subtitle">Ankunft ${escapeHtml(train.arrival)} Â· ${train.durationMin} Min. Â· ${escapeHtml(myCheckin?.wagon || train.defaultWagon)}</p>
         </div>
         ${theoryChipHtml('bki_matrix', 'Matching')}
       </div>
 
       <div style="margin:14px 0 10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
-          <span class="train-stop-pill">📍 Nächster Halt: ${escapeHtml(nextStop?.name || train.to)} (ca. ${minsToNext} Min.)</span>
+          <span class="train-stop-pill">ðŸ“ NÃ¤chster Halt: ${escapeHtml(nextStop?.name || train.to)} (ca. ${minsToNext} Min.)</span>
           <strong style="font-size:0.84rem;">${pct}%</strong>
         </div>
         <div class="progress-track progress-track--dark">
@@ -866,13 +867,13 @@ function renderHeuteView(container) {
 
       <div class="btn-row" style="margin-top:12px;">
         ${myCheckin ? `
-          <button type="button" class="btn btn--secondary btn--sm" id="btn-switch-intent">Absicht: ${escapeHtml(INTENTS[myCheckin.intent]?.label || myCheckin.intent)} ▾</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-switch-intent">Absicht: ${escapeHtml(INTENTS[myCheckin.intent]?.label || myCheckin.intent)} â–¾</button>
           <button type="button" class="btn btn--ghost btn--sm" style="color:#fff; border-color:rgba(255,255,255,0.35);" id="btn-checkout-train">Aussteigen</button>
         ` : `
-          <button type="button" class="btn btn--secondary btn--sm" id="btn-quick-checkin">🚆 In diesen Zug einchecken</button>
+          <button type="button" class="btn btn--secondary btn--sm" id="btn-quick-checkin">ðŸš† In diesen Zug einchecken</button>
         `}
         <select id="select-active-train" class="select" style="width:auto; min-height:36px; padding:4px 10px; font-size:0.8rem; color:var(--ink);">
-          ${DEFAULT_TRAINS.map((t) => `<option value="${t.id}" ${t.id === train.id ? 'selected' : ''}>${t.departure} ${t.line} (${t.from}→${t.to})</option>`).join('')}
+          ${DEFAULT_TRAINS.map((t) => `<option value="${t.id}" ${t.id === train.id ? 'selected' : ''}>${t.departure} ${t.line} (${t.from}â†’${t.to})</option>`).join('')}
         </select>
       </div>
     </section>
@@ -887,9 +888,9 @@ function renderHeuteView(container) {
       </div>
 
       <div class="chip-group" style="margin-bottom:12px;">
-        <span class="badge intent-lernen">📚 ${learningCount} lernen</span>
-        <span class="badge intent-reden">☕ ${talkingCount} reden</span>
-        <span class="badge intent-mitfahren">🎧 ${anonymousCount} nur mitfahren (anonym)</span>
+        <span class="badge intent-lernen">ðŸ“š ${learningCount} lernen</span>
+        <span class="badge intent-reden">â˜• ${talkingCount} reden</span>
+        <span class="badge intent-mitfahren">ðŸŽ§ ${anonymousCount} nur mitfahren (anonym)</span>
       </div>
 
       <div class="member-list">
@@ -899,7 +900,7 @@ function renderHeuteView(container) {
           const isHost = user.role === 'host';
           const isFollowing = Boolean(myFollows[c.uid]);
           const conn = connections[pairId(currentUid, c.uid)];
-          const connLabel = conn?.status === 'accepted' ? '✓ Vernetzt' : conn?.status === 'pending' ? '⏳ Angefragt' : '🤝 Vernetzen';
+          const connLabel = conn?.status === 'accepted' ? 'âœ“ Vernetzt' : conn?.status === 'pending' ? 'â³ Angefragt' : 'ðŸ¤ Vernetzen';
           const intentMeta = INTENTS[c.intent] || INTENTS.lernen;
 
           return `
@@ -909,32 +910,32 @@ function renderHeuteView(container) {
                 <div class="member-name-row">
                   <span class="member-name">${escapeHtml(user.displayName)} ${isMe ? '(Du)' : ''}</span>
                   <span class="badge ${intentMeta.badgeClass}">${escapeHtml(intentMeta.label)}</span>
-                  ${isHost ? '<span class="badge badge--sand">★ Host</span>' : ''}
+                  ${isHost ? '<span class="badge badge--sand">â˜… Host</span>' : ''}
                 </div>
                 <div class="member-meta">
-                  ${escapeHtml(user.studyProgram || 'HSG')} ${user.semester ? `· ${user.semester}. Sem.` : ''}
-                  ${c.topic ? `· <strong>${escapeHtml(c.topic)}</strong>` : ''}
+                  ${escapeHtml(user.studyProgram || 'HSG')} ${user.semester ? `Â· ${user.semester}. Sem.` : ''}
+                  ${c.topic ? `Â· <strong>${escapeHtml(c.topic)}</strong>` : ''}
                 </div>
                 <div class="member-meta">
-                  🚉 steigt in <strong>${escapeHtml(c.boardingStation || train.from)}</strong> ein · ${escapeHtml(c.wagon || train.defaultWagon)}
+                  ðŸš‰ steigt in <strong>${escapeHtml(c.boardingStation || train.from)}</strong> ein Â· ${escapeHtml(c.wagon || train.defaultWagon)}
                 </div>
                 ${!isMe ? `
                   <div class="member-actions">
-                    ${c.intent === 'lernen' ? `<button type="button" class="btn btn--primary btn--sm" data-action="join-study" data-uid="${escapeHtml(c.uid)}">📚 Zum Lernen dazusetzen</button>` : ''}
+                    ${c.intent === 'lernen' ? `<button type="button" class="btn btn--primary btn--sm" data-action="join-study" data-uid="${escapeHtml(c.uid)}">ðŸ“š Zum Lernen dazusetzen</button>` : ''}
                     <button type="button" class="btn btn--ghost btn--sm" data-action="connect-user" data-uid="${escapeHtml(c.uid)}">${connLabel}</button>
-                    ${isHost ? `<button type="button" class="btn btn--ghost btn--sm" data-action="follow-host" data-uid="${escapeHtml(c.uid)}">${isFollowing ? '✓ Folge Host' : '+ Host folgen'}</button>` : ''}
+                    ${isHost ? `<button type="button" class="btn btn--ghost btn--sm" data-action="follow-host" data-uid="${escapeHtml(c.uid)}">${isFollowing ? 'âœ“ Folge Host' : '+ Host folgen'}</button>` : ''}
                   </div>
                 ` : ''}
               </div>
             </article>
           `;
-        }).join('') : '<p style="color:var(--ink-muted); font-size:0.88rem;">Noch keine sichtbaren Mitpendelnden in diesem Zug – checke ein oder lade per Streckenchat ein.</p>'}
+        }).join('') : '<p style="color:var(--ink-muted); font-size:0.88rem;">Noch keine sichtbaren Mitpendelnden in diesem Zug â€“ checke ein oder lade per Streckenchat ein.</p>'}
       </div>
 
       ${anonymousCount > 0 ? `
         <div class="card card--privacy" style="margin-top:12px; margin-bottom:0; padding:11px 13px;">
           <div style="font-size:0.83rem;">
-            🎧 <strong>${anonymousCount} ${anonymousCount === 1 ? 'Mitglied fährt' : 'Mitglieder fahren'} anonym mit («Nur mitfahren»)</strong> – aus Datenschutzgründen nicht namentlich sichtbar, aber Teil deiner Strecke.
+            ðŸŽ§ <strong>${anonymousCount} ${anonymousCount === 1 ? 'Mitglied fÃ¤hrt' : 'Mitglieder fahren'} anonym mit (Â«Nur mitfahrenÂ»)</strong> â€“ aus DatenschutzgrÃ¼nden nicht namentlich sichtbar, aber Teil deiner Strecke.
           </div>
         </div>
       ` : ''}
@@ -943,22 +944,22 @@ function renderHeuteView(container) {
     <section class="card">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Synchrone Kommunikation · Nur für diese Fahrt</span>
-          <h2 class="card-title">Temporärer Zug-Chat (${escapeHtml(train.line)} ${escapeHtml(train.departure)})</h2>
+          <span class="card-kicker">Synchrone Kommunikation Â· Nur fÃ¼r diese Fahrt</span>
+          <h2 class="card-title">TemporÃ¤rer Zug-Chat (${escapeHtml(train.line)} ${escapeHtml(train.departure)})</h2>
         </div>
-        ${theoryChipHtml('ai_bridge', 'KI-Brücke')}
+        ${theoryChipHtml('ai_bridge', 'KI-BrÃ¼cke')}
       </div>
 
       ${showNudge ? `
         <div class="gov-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <small>💡 <strong>Sanfter Impuls:</strong> Schreib kurz deinen Wagen oder freien Platz – hilft Neuen beim Einstieg.</small>
+          <small>ðŸ’¡ <strong>Sanfter Impuls:</strong> Schreib kurz deinen Wagen oder freien Platz â€“ hilft Neuen beim Einstieg.</small>
           <button type="button" class="btn btn--ghost btn--sm" id="btn-dismiss-nudge">Ausblenden</button>
         </div>
       ` : ''}
 
       <div class="chip-group" style="margin-bottom:10px;">
-        <button type="button" class="msg-action-btn" data-quick-chat="Bin im ${escapeHtml(myCheckin?.wagon || train.defaultWagon)} – am Vierertisch ist noch Platz!">+ Platz frei</button>
-        <button type="button" class="msg-action-btn" data-quick-chat="Steige gleich in Winterthur zu – noch jemand am Lernen?">+ Einstieg Winterthur</button>
+        <button type="button" class="msg-action-btn" data-quick-chat="Bin im ${escapeHtml(myCheckin?.wagon || train.defaultWagon)} â€“ am Vierertisch ist noch Platz!">+ Platz frei</button>
+        <button type="button" class="msg-action-btn" data-quick-chat="Steige gleich in Winterthur zu â€“ noch jemand am Lernen?">+ Einstieg Winterthur</button>
         <button type="button" class="msg-action-btn" data-quick-chat="Lust auf 10 Min. Kaffeepause nach Wil?">+ Kaffeepause Wil</button>
       </div>
 
@@ -972,7 +973,7 @@ function renderHeuteView(container) {
       ${renderTonePreviewBox('heute')}
 
       <form id="train-chat-form" class="chat-composer">
-        <input id="train-chat-input" class="input" type="text" maxlength="500" placeholder="Nachricht an diesen Zug (z. B. Wagen, freier Platz)…" autocomplete="off">
+        <input id="train-chat-input" class="input" type="text" maxlength="500" placeholder="Nachricht an diesen Zug (z. B. Wagen, freier Platz)â€¦" autocomplete="off">
         <button type="submit" class="btn btn--primary">Senden</button>
       </form>
     </section>
@@ -997,7 +998,7 @@ function renderHeuteView(container) {
     const order = ['lernen', 'reden', 'mitfahren'];
     const next = order[(order.indexOf(myCheckin.intent) + 1) % order.length];
     await store.updateProfile({ intent: next });
-    showToast(`Absicht geändert: ${INTENTS[next].label}`);
+    showToast(`Absicht geÃ¤ndert: ${INTENTS[next].label}`);
   });
 
   container.querySelector('#btn-dismiss-nudge')?.addEventListener('click', () => {
@@ -1010,7 +1011,7 @@ function renderHeuteView(container) {
   container.querySelectorAll('[data-action="join-study"]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       await store.joinStudyCompanion(train.id, btn.dataset.uid);
-      showToast('Zum Lernen dazugesetzt & kurze Info gesendet! 📚');
+      showToast('Zum Lernen dazugesetzt & kurze Info gesendet! ðŸ“š');
     });
   });
 
@@ -1041,6 +1042,20 @@ function renderKarteView(container) {
   const { metrics } = uiState.snapshot;
   const f = uiState.mapFilters;
 
+  // Wenn die Karte bereits gemountet ist, DOM nicht Ã¼berschreiben (verhindert Flackern & leere Karten)
+  const existingMap = container.querySelector('#leaflet-map');
+  if (existingMap) {
+    const statEl = container.querySelector('#map-active-stat');
+    if (statEl) {
+      statEl.textContent = `${metrics.totalCheckins} aktiv auf Achsen Â· ðŸ”’ Kein Live-GPS (nur Fahrplan)`;
+    }
+    container.querySelectorAll('[data-map-filter]').forEach((btn) => {
+      btn.classList.toggle('active', Boolean(f[btn.dataset.mapFilter]));
+    });
+    modules.map?.updateMapState?.('leaflet-map', uiState.snapshot, f);
+    return;
+  }
+
   container.innerHTML = `
     <div class="map-view-wrap">
       <div id="leaflet-map" class="map-canvas" aria-label="Interaktive Pendlerkarte"></div>
@@ -1049,21 +1064,21 @@ function renderKarteView(container) {
         <div class="map-topbar-card glass-surface">
           <div>
             <strong style="font-size:0.94rem;">HSG Pendler-Korridor</strong>
-            <div style="font-size:0.76rem; color:var(--ink-muted);">
-              ${metrics.totalCheckins} aktiv auf Achsen · 🔒 Kein Live-GPS (nur Fahrplan)
+            <div id="map-active-stat" style="font-size:0.76rem; color:var(--ink-muted);">
+              ${metrics.totalCheckins} aktiv auf Achsen Â· ðŸ”’ Kein Live-GPS (nur Fahrplan)
             </div>
           </div>
           <div class="btn-row">
             ${theoryChipHtml('privacy_design', 'Kein GPS')}
             <button type="button" class="btn btn--ghost btn--sm" id="btn-map-pilot">Pilotstrecke</button>
-            <button type="button" class="btn btn--ghost btn--sm" id="btn-map-overview">Übersicht</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="btn-map-overview">Ãœbersicht</button>
           </div>
         </div>
 
         <div class="map-filters">
-          <button type="button" class="map-filter-btn ${f.membersOnly ? 'active' : ''}" data-map-filter="membersOnly">👥 Nur Mitglieder</button>
-          <button type="button" class="map-filter-btn ${f.demoCommuters ? 'active' : ''}" data-map-filter="demoCommuters">✨ Demo-Pendler</button>
-          <button type="button" class="map-filter-btn ${f.railNetwork ? 'active' : ''}" data-map-filter="railNetwork">🚆 Schienennetz</button>
+          <button type="button" class="map-filter-btn ${f.membersOnly ? 'active' : ''}" data-map-filter="membersOnly">ðŸ‘¥ Nur Mitglieder</button>
+          <button type="button" class="map-filter-btn ${f.demoCommuters ? 'active' : ''}" data-map-filter="demoCommuters">âœ¨ Demo-Pendler</button>
+          <button type="button" class="map-filter-btn ${f.railNetwork ? 'active' : ''}" data-map-filter="railNetwork">ðŸš† Schienennetz</button>
         </div>
       </div>
 
@@ -1071,7 +1086,7 @@ function renderKarteView(container) {
         <strong>Legende</strong>
         <div class="legend-row"><span class="legend-dot" style="background:#0f5c32"></span> Lernen (sichtbar)</div>
         <div class="legend-row"><span class="legend-dot" style="background:#7ba7b3"></span> Reden / Austausch</div>
-        <div class="legend-row"><span class="legend-dot" style="background:#8f8470"></span> Anonym (nur Zähler)</div>
+        <div class="legend-row"><span class="legend-dot" style="background:#8f8470"></span> Anonym (nur ZÃ¤hler)</div>
         <div class="legend-row"><span class="legend-dot" style="background:#17241d"></span> Bahnhof / HSG Campus</div>
       </div>
     </div>
@@ -1087,7 +1102,7 @@ function renderKarteView(container) {
       if (modules.map?.setMapFilters) {
         modules.map.setMapFilters('leaflet-map', uiState.mapFilters);
       }
-      renderCurrentView();
+      renderKarteView(container);
     });
   });
 
@@ -1143,7 +1158,7 @@ function mountCorridorMap(elementId, isDark) {
     el.innerHTML = `
       <div style="height:100%; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; color:${isDark ? '#cfe2d8' : '#35483e'};">
         <div>
-          <div style="font-size:2rem; margin-bottom:6px;">🗺️</div>
+          <div style="font-size:2rem; margin-bottom:6px;">ðŸ—ºï¸</div>
           <strong>Korridorkarte bereit</strong>
           <p style="font-size:0.84rem; opacity:0.8; max-width:340px;">Lege <code>vendor/leaflet/leaflet.js</code> ab, um das interaktive Schienennetz live zu rendern.</p>
         </div>
@@ -1171,9 +1186,9 @@ function renderStreckeView(container) {
     <section class="card">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Streckengruppe · ${route.isPilot ? 'Pilotstrecke HS26' : 'Wachstumsachse'}</span>
+          <span class="card-kicker">Streckengruppe Â· ${route.isPilot ? 'Pilotstrecke HS26' : 'Wachstumsachse'}</span>
           <h1 class="card-title" style="font-size:1.25rem;">${escapeHtml(route.name)}</h1>
-          <p class="card-subtitle">${routeUsersCount} Mitglieder · ${routeHostsCount} Streckenhost(s) · ${escapeHtml(route.primaryLine)}</p>
+          <p class="card-subtitle">${routeUsersCount} Mitglieder Â· ${routeHostsCount} Streckenhost(s) Â· ${escapeHtml(route.primaryLine)}</p>
         </div>
         ${theoryChipHtml('personas_90_9_1', 'Kritische Masse')}
       </div>
@@ -1181,7 +1196,7 @@ function renderStreckeView(container) {
       <div class="chip-group" style="margin-bottom:14px;">
         ${ROUTES.map((r) => `
           <button type="button" class="choice-chip ${r.id === route.id ? 'active' : ''}" data-select-route="${r.id}">
-            ${escapeHtml(r.shortName)} ${r.isPilot ? '★' : ''}
+            ${escapeHtml(r.shortName)} ${r.isPilot ? 'â˜…' : ''}
           </button>
         `).join('')}
       </div>
@@ -1205,7 +1220,7 @@ function renderStreckeView(container) {
     <section class="card card--sand">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Wöchentliches Ritual</span>
+          <span class="card-kicker">WÃ¶chentliches Ritual</span>
           <h2 class="card-title">Fester Lernzug auf deiner Strecke</h2>
         </div>
         ${theoryChipHtml('purpose', 'Rituale')}
@@ -1215,15 +1230,15 @@ function renderStreckeView(container) {
         const joined = Boolean(rit.participants?.[currentUid]);
         return `
           <div>
-            <div style="font-weight:750; font-size:0.98rem;">🚆 ${escapeHtml(rit.title)}</div>
+            <div style="font-weight:750; font-size:0.98rem;">ðŸš† ${escapeHtml(rit.title)}</div>
             <div style="font-size:0.82rem; color:var(--ink-muted); margin:3px 0 6px;">
-              ${escapeHtml(rit.schedule)} · ${escapeHtml(rit.wagon)} · Host: <strong>${escapeHtml(rit.hostName)}</strong>
+              ${escapeHtml(rit.schedule)} Â· ${escapeHtml(rit.wagon)} Â· Host: <strong>${escapeHtml(rit.hostName)}</strong>
             </div>
             <p style="margin:0 0 10px; font-size:0.86rem;">${escapeHtml(rit.description)}</p>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <span class="badge badge--primary">${count} regelmäßig dabei</span>
+              <span class="badge badge--primary">${count} regelmÃ¤ÃŸig dabei</span>
               <button type="button" class="btn ${joined ? 'btn--ghost' : 'btn--primary'} btn--sm" data-toggle-ritual="${escapeHtml(rit.id)}">
-                ${joined ? '✓ Dabei (abmelden)' : '+ Fester Lernzug beitreten'}
+                ${joined ? 'âœ“ Dabei (abmelden)' : '+ Fester Lernzug beitreten'}
               </button>
             </div>
           </div>
@@ -1234,8 +1249,8 @@ function renderStreckeView(container) {
     <section class="card">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Von Online zu Offline · Bindeglied</span>
-          <h2 class="card-title">Nächster Strecken-Stammtisch</h2>
+          <span class="card-kicker">Von Online zu Offline Â· Bindeglied</span>
+          <h2 class="card-title">NÃ¤chster Strecken-Stammtisch</h2>
         </div>
         ${theoryChipHtml('bki_matrix', 'Event-RSVP')}
       </div>
@@ -1246,13 +1261,13 @@ function renderStreckeView(container) {
         const myRsvp = rsvps[currentUid] || null;
         return `
           <div>
-            <div style="font-weight:750;">☕ ${escapeHtml(ev.title)}</div>
+            <div style="font-weight:750;">â˜• ${escapeHtml(ev.title)}</div>
             <div style="font-size:0.82rem; color:var(--ink-muted); margin:3px 0 6px;">
-              📅 ${escapeHtml(ev.dateLabel)} · 📍 ${escapeHtml(ev.location)}
+              ðŸ“… ${escapeHtml(ev.dateLabel)} Â· ðŸ“ ${escapeHtml(ev.location)}
             </div>
             <p style="margin:0 0 10px; font-size:0.86rem;">${escapeHtml(ev.description)}</p>
             <div class="btn-row" style="align-items:center; justify-content:space-between;">
-              <span class="badge">${goingCount} zugesagt · ${maybeCount} vielleicht</span>
+              <span class="badge">${goingCount} zugesagt Â· ${maybeCount} vielleicht</span>
               <div class="btn-row">
                 <button type="button" class="btn ${myRsvp === 'going' ? 'btn--primary' : 'btn--ghost'} btn--sm" data-rsvp-event="${ev.id}" data-rsvp-val="${myRsvp === 'going' ? '' : 'going'}">Ich komme</button>
                 <button type="button" class="btn ${myRsvp === 'maybe' ? 'btn--secondary' : 'btn--ghost'} btn--sm" data-rsvp-event="${ev.id}" data-rsvp-val="${myRsvp === 'maybe' ? '' : 'maybe'}">Vielleicht</button>
@@ -1260,29 +1275,29 @@ function renderStreckeView(container) {
             </div>
           </div>
         `;
-      }).join('') : '<p style="font-size:0.86rem; color:var(--ink-muted); margin:0;">Noch kein Stammtisch für diese Achse geplant – übernimm als Host die erste Kaffeerunde!</p>'}
+      }).join('') : '<p style="font-size:0.86rem; color:var(--ink-muted); margin:0;">Noch kein Stammtisch fÃ¼r diese Achse geplant â€“ Ã¼bernimm als Host die erste Kaffeerunde!</p>'}
     </section>
 
     <section class="card">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Asynchroner Austausch · Streckengruppe</span>
+          <span class="card-kicker">Asynchroner Austausch Â· Streckengruppe</span>
           <h2 class="card-title">Streckenchat ${escapeHtml(route.shortName)}</h2>
         </div>
-        ${theoryChipHtml('ai_bridge', 'KI-Brücke')}
+        ${theoryChipHtml('ai_bridge', 'KI-BrÃ¼cke')}
       </div>
 
       <div class="chat-feed" id="route-chat-feed">
         ${routeMessages.length
           ? routeMessages.map((m) => renderMessageCard(m, currentUid, me?.role === 'host')).join('')
-          : '<p style="font-size:0.86rem; color:var(--ink-muted);">Noch keine Beiträge auf dieser Strecke.</p>'
+          : '<p style="font-size:0.86rem; color:var(--ink-muted);">Noch keine BeitrÃ¤ge auf dieser Strecke.</p>'
         }
       </div>
 
       ${renderTonePreviewBox('strecke')}
 
       <form id="route-chat-form" class="chat-composer">
-        <input id="route-chat-input" class="input" type="text" maxlength="500" placeholder="Frage, Wagen-Tipp oder Lernzug-Einladung schreiben…" autocomplete="off">
+        <input id="route-chat-input" class="input" type="text" maxlength="500" placeholder="Frage, Wagen-Tipp oder Lernzug-Einladung schreibenâ€¦" autocomplete="off">
         <button type="submit" class="btn btn--primary">Senden</button>
       </form>
     </section>
@@ -1290,12 +1305,12 @@ function renderStreckeView(container) {
     <section class="card">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Skalierung · Demand-Test</span>
-          <h2 class="card-title">Warteliste für weitere Pendelachsen</h2>
+          <span class="card-kicker">Skalierung Â· Demand-Test</span>
+          <h2 class="card-title">Warteliste fÃ¼r weitere Pendelachsen</h2>
         </div>
         ${theoryChipHtml('personas_90_9_1', 'Netzwerkeffekte')}
       </div>
-      <p class="card-subtitle" style="margin-bottom:10px;">Wir starten fokussiert auf Zürich–St. Gallen. Melde Interesse für deine Achse, damit wir dort als Nächstes Hosts aktivieren.</p>
+      <p class="card-subtitle" style="margin-bottom:10px;">Wir starten fokussiert auf ZÃ¼richâ€“St. Gallen. Melde Interesse fÃ¼r deine Achse, damit wir dort als NÃ¤chstes Hosts aktivieren.</p>
       ${WAITLIST_AXES.map((ax) => {
         const voted = uiState.waitlistVoted.includes(ax.id);
         const total = ax.baseVotes + (voted ? 1 : 0);
@@ -1306,7 +1321,7 @@ function renderStreckeView(container) {
               <small style="color:var(--ink-muted);">${total} HSG-Studierende interessiert</small>
             </div>
             <button type="button" class="btn ${voted ? 'btn--primary' : 'btn--ghost'} btn--sm" data-waitlist-id="${ax.id}">
-              ${voted ? '✓ Gemerkt' : '+ Interesse'}
+              ${voted ? 'âœ“ Gemerkt' : '+ Interesse'}
             </button>
           </div>
         `;
@@ -1341,7 +1356,7 @@ function renderStreckeView(container) {
     btn.addEventListener('click', async () => {
       if (!me) { navigate('join'); return; }
       const joined = await store.toggleRitualRsvp(btn.dataset.toggleRitual);
-      showToast(joined ? 'Du bist im wöchentlichen Lernzug dabei! 🚆' : 'Vom Lernzug abgemeldet.');
+      showToast(joined ? 'Du bist im wÃ¶chentlichen Lernzug dabei! ðŸš†' : 'Vom Lernzug abgemeldet.');
     });
   });
 
@@ -1350,7 +1365,7 @@ function renderStreckeView(container) {
       if (!me) { navigate('join'); return; }
       const val = btn.dataset.rsvpVal || null;
       await store.setEventRsvp(btn.dataset.rsvpEvent, val);
-      showToast(val === 'going' ? 'Zusage für den Stammtisch gespeichert ☕' : val === 'maybe' ? 'Als «Vielleicht» markiert.' : 'RSVP entfernt.');
+      showToast(val === 'going' ? 'Zusage fÃ¼r den Stammtisch gespeichert â˜•' : val === 'maybe' ? 'Als Â«VielleichtÂ» markiert.' : 'RSVP entfernt.');
     });
   });
 
@@ -1361,7 +1376,7 @@ function renderStreckeView(container) {
         uiState.waitlistVoted = uiState.waitlistVoted.filter((x) => x !== id);
       } else {
         uiState.waitlistVoted.push(id);
-        showToast('Interesse für diese Achse vorgemerkt!');
+        showToast('Interesse fÃ¼r diese Achse vorgemerkt!');
       }
       localStorage.setItem(WAITLIST_KEY, JSON.stringify(uiState.waitlistVoted));
       renderCurrentView();
@@ -1375,9 +1390,9 @@ function renderMessageCard(m, currentUid, isHost) {
   const isMe = m.authorId === currentUid;
   const isAi = Boolean(m.isAi);
   const isMod = m.category === 'moderation';
-  const roleLabel = isAi ? 'KI-Brücke' : getRoleMeta(m.authorRole).label;
-  const thumbsCount = Object.keys(m.reactions?.['👍'] || {}).length;
-  const thumbsActive = Boolean(m.reactions?.['👍']?.[currentUid]);
+  const roleLabel = isAi ? 'KI-BrÃ¼cke' : getRoleMeta(m.authorRole).label;
+  const thumbsCount = Object.keys(m.reactions?.['ðŸ‘'] || {}).length;
+  const thumbsActive = Boolean(m.reactions?.['ðŸ‘']?.[currentUid]);
 
   return `
     <article class="chat-msg ${isMe ? 'chat-msg--me' : ''} ${isAi ? 'chat-msg--ai' : ''} ${isMod ? 'chat-msg--mod' : ''}">
@@ -1389,12 +1404,12 @@ function renderMessageCard(m, currentUid, isHost) {
         <span class="chat-msg-time">${formatTime(m.createdAt)}</span>
       </div>
       <p class="chat-msg-text">${escapeHtml(m.text)}</p>
-      ${isAi ? `<div class="chat-ai-disclosure">⚖️ ${escapeHtml(m.aiDisclosure || AI_BRIDGE_POLICY.article50Disclosure)}</div>` : ''}
+      ${isAi ? `<div class="chat-ai-disclosure">âš–ï¸ ${escapeHtml(m.aiDisclosure || AI_BRIDGE_POLICY.article50Disclosure)}</div>` : ''}
       <div class="chat-msg-footer">
-        <button type="button" class="msg-action-btn ${thumbsActive ? 'active' : ''}" data-msg-react="${escapeHtml(m.id)}">👍 ${thumbsCount || ''}</button>
-        ${!isAi ? `<button type="button" class="msg-action-btn" data-msg-bridge="${escapeHtml(m.id)}" title="KI als Brücke (verknüpft passende Mitglieder)">🌉 KI-Brücke</button>` : ''}
-        ${!isMe && !isAi ? `<button type="button" class="msg-action-btn" data-msg-report="${escapeHtml(m.id)}">🚩 Melden / Blockieren</button>` : ''}
-        ${isHost && !isAi ? `<button type="button" class="msg-action-btn" data-msg-mod="${escapeHtml(m.id)}">🛡️ Moderieren</button>` : ''}
+        <button type="button" class="msg-action-btn ${thumbsActive ? 'active' : ''}" data-msg-react="${escapeHtml(m.id)}">ðŸ‘ ${thumbsCount || ''}</button>
+        ${!isAi ? `<button type="button" class="msg-action-btn" data-msg-bridge="${escapeHtml(m.id)}" title="KI als BrÃ¼cke (verknÃ¼pft passende Mitglieder)">ðŸŒ‰ KI-BrÃ¼cke</button>` : ''}
+        ${!isMe && !isAi ? `<button type="button" class="msg-action-btn" data-msg-report="${escapeHtml(m.id)}">ðŸš© Melden / Blockieren</button>` : ''}
+        ${isHost && !isAi ? `<button type="button" class="msg-action-btn" data-msg-mod="${escapeHtml(m.id)}">ðŸ›¡ï¸ Moderieren</button>` : ''}
       </div>
     </article>
   `;
@@ -1405,9 +1420,9 @@ function renderTonePreviewBox(scope) {
   if (!preview || !preview.flagged) return '';
   return `
     <div class="tone-warning-box">
-      <strong>🤝 Kurzer Ton-Check (KI als Stellvertreter · Argyle et al. 2023):</strong>
+      <strong>ðŸ¤ Kurzer Ton-Check (KI als Stellvertreter Â· Argyle et al. 2023):</strong>
       <div style="margin:4px 0;">${escapeHtml(preview.reason)}</div>
-      <div style="background:#fff; padding:8px; border-radius:8px; margin:6px 0; font-style:italic;">«${escapeHtml(preview.suggestion)}»</div>
+      <div style="background:#fff; padding:8px; border-radius:8px; margin:6px 0; font-style:italic;">Â«${escapeHtml(preview.suggestion)}Â»</div>
       <div class="btn-row">
         <button type="button" class="btn btn--primary btn--sm" data-tone-accept="${scope}">Ruhigere Fassung senden</button>
         <button type="button" class="btn btn--ghost btn--sm" data-tone-send-raw="${scope}">Original trotzdem senden</button>
@@ -1457,13 +1472,13 @@ function bindChatInteractions(container, formId, inputId, scope, channelId, rout
   });
 
   container.querySelectorAll('[data-msg-react]').forEach((btn) => {
-    btn.addEventListener('click', () => store.toggleReaction(btn.dataset.msgReact, '👍'));
+    btn.addEventListener('click', () => store.toggleReaction(btn.dataset.msgReact, 'ðŸ‘'));
   });
 
   container.querySelectorAll('[data-msg-bridge]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       await store.triggerAiBridge(btn.dataset.msgBridge);
-      showToast('KI-Brücke hat ein passendes Mitglied verknüpft und zieht sich zurück.');
+      showToast('KI-BrÃ¼cke hat ein passendes Mitglied verknÃ¼pft und zieht sich zurÃ¼ck.');
     });
   });
 
@@ -1482,28 +1497,28 @@ function openReportBlockModal(msgId) {
   openAppModal({
     title: 'Beitrag melden oder Person blockieren',
     bodyHtml: `
-      <p style="margin-top:0; color:var(--ink-muted);">Beitrag von <strong>${escapeHtml(msg.authorName)}</strong>: «${escapeHtml(msg.text.slice(0, 120))}»</p>
+      <p style="margin-top:0; color:var(--ink-muted);">Beitrag von <strong>${escapeHtml(msg.authorName)}</strong>: Â«${escapeHtml(msg.text.slice(0, 120))}Â»</p>
       <div class="field">
-        <label for="report-reason">Grund für Meldung an Streckenhosts</label>
+        <label for="report-reason">Grund fÃ¼r Meldung an Streckenhosts</label>
         <select id="report-reason" class="select">
-          <option value="Persönlicher Angriff / Netiquette-Verstoss">Persönlicher Angriff / Netiquette-Verstoss</option>
-          <option value="Unerwünschte Kontaktaufnahme trotz Ruhe-Signal">Unerwünschte Kontaktaufnahme trotz Ruhe-Signal</option>
-          <option value="Urheberrechtlich geschütztes Material">Urheberrechtlich geschütztes Material</option>
+          <option value="PersÃ¶nlicher Angriff / Netiquette-Verstoss">PersÃ¶nlicher Angriff / Netiquette-Verstoss</option>
+          <option value="UnerwÃ¼nschte Kontaktaufnahme trotz Ruhe-Signal">UnerwÃ¼nschte Kontaktaufnahme trotz Ruhe-Signal</option>
+          <option value="Urheberrechtlich geschÃ¼tztes Material">Urheberrechtlich geschÃ¼tztes Material</option>
           <option value="Spam / Off-Topic">Spam / Off-Topic</option>
         </select>
       </div>
-      <small style="color:var(--ink-muted);">Blockierte Personen werden sofort für dich ausgeblendet und können im Profil wieder freigegeben werden.</small>
+      <small style="color:var(--ink-muted);">Blockierte Personen werden sofort fÃ¼r dich ausgeblendet und kÃ¶nnen im Profil wieder freigegeben werden.</small>
     `,
     footerHtml: `
-      <button type="button" class="btn btn--ghost" id="btn-do-block">🚫 Person für mich blockieren</button>
-      <button type="button" class="btn btn--danger" id="btn-do-report">🚩 An Host melden</button>
+      <button type="button" class="btn btn--ghost" id="btn-do-block">ðŸš« Person fÃ¼r mich blockieren</button>
+      <button type="button" class="btn btn--danger" id="btn-do-report">ðŸš© An Host melden</button>
     `,
     onMount: (modal) => {
       modal.querySelector('#btn-do-report')?.addEventListener('click', async () => {
         const reason = modal.querySelector('#report-reason')?.value || 'Netiquette';
         await store.reportMessage(msgId, reason);
         closeModal('app-modal');
-        showToast('Meldung an die Streckenhosts übermittelt.');
+        showToast('Meldung an die Streckenhosts Ã¼bermittelt.');
       });
       modal.querySelector('#btn-do-block')?.addEventListener('click', () => {
         if (!uiState.prefs.blockedUids.includes(msg.authorId)) {
@@ -1511,7 +1526,7 @@ function openReportBlockModal(msgId) {
           savePrefs();
         }
         closeModal('app-modal');
-        showToast(`${msg.authorName} wurde für dich ausgeblendet.`);
+        showToast(`${msg.authorName} wurde fÃ¼r dich ausgeblendet.`);
         renderCurrentView();
       });
     }
@@ -1524,7 +1539,7 @@ function openModerationModal(msgId) {
   openAppModal({
     title: 'Empowerment-Moderation (Ziegele & Heinbach 2021)',
     bodyHtml: `
-      <p style="margin-top:0; font-size:0.86rem; color:var(--ink-muted);">Wähle einen bestärkenden Moderationsstil oder verbirg den Beitrag mit transparenter Begründung (Jhaver et al. 2019):</p>
+      <p style="margin-top:0; font-size:0.86rem; color:var(--ink-muted);">WÃ¤hle einen bestÃ¤rkenden Moderationsstil oder verbirg den Beitrag mit transparenter BegrÃ¼ndung (Jhaver et al. 2019):</p>
       <div class="field">
         <label for="mod-style">Moderationsstil</label>
         <select id="mod-style" class="select">
@@ -1532,13 +1547,13 @@ function openModerationModal(msgId) {
         </select>
       </div>
       <div class="field">
-        <label for="mod-note">Antwort / Begründung</label>
+        <label for="mod-note">Antwort / BegrÃ¼ndung</label>
         <textarea id="mod-note" class="textarea">${escapeHtml(MODERATION_STYLES.social_integrative.template)}</textarea>
       </div>
     `,
     footerHtml: `
       <button type="button" class="btn btn--danger btn--sm" id="btn-mod-hide">Beitrag verbergen</button>
-      <button type="button" class="btn btn--primary btn--sm" id="btn-mod-empower">Bestärkend kommentieren</button>
+      <button type="button" class="btn btn--primary btn--sm" id="btn-mod-empower">BestÃ¤rkend kommentieren</button>
     `,
     onMount: (modal) => {
       const sel = modal.querySelector('#mod-style');
@@ -1555,7 +1570,7 @@ function openModerationModal(msgId) {
       modal.querySelector('#btn-mod-hide')?.addEventListener('click', async () => {
         await store.moderateMessage(msgId, { styleId: sel.value, action: 'hide', customNote: note.value });
         closeModal('app-modal');
-        showToast('Beitrag mit Begründung verborgen.');
+        showToast('Beitrag mit BegrÃ¼ndung verborgen.');
       });
     }
   });
@@ -1589,7 +1604,7 @@ function renderProfilView(container) {
           <div>
             <h1 class="card-title" style="font-size:1.2rem;">${escapeHtml(me.displayName)}</h1>
             <div style="font-size:0.82rem; color:var(--ink-muted);">
-              ${escapeHtml(me.studyProgram)} · ${me.semester}. Sem. · <span class="badge badge--primary" style="padding:2px 8px;">✓ HSG-Login</span>
+              ${escapeHtml(me.studyProgram)} Â· ${me.semester}. Sem. Â· <span class="badge badge--primary" style="padding:2px 8px;">âœ“ HSG-Login</span>
             </div>
           </div>
         </div>
@@ -1607,15 +1622,15 @@ function renderProfilView(container) {
           `).join('')}
         </div>
         ${me.role !== 'host' ? `
-          <button type="button" class="btn btn--secondary btn--sm btn--block" id="btn-become-host">★ Als Streckenhost mithelfen (Lernzüge &amp; Moderation)</button>
-        ` : `<div class="badge badge--sand">★ Du bist aktiver Streckenhost auf deiner Achse</div>`}
+          <button type="button" class="btn btn--secondary btn--sm btn--block" id="btn-become-host">â˜… Als Streckenhost mithelfen (LernzÃ¼ge &amp; Moderation)</button>
+        ` : `<div class="badge badge--sand">â˜… Du bist aktiver Streckenhost auf deiner Achse</div>`}
       </div>
     </section>
 
     <section class="card">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Profilebenen 1 &amp; 2 · Persönlich &amp; Öffentlich</span>
+          <span class="card-kicker">Profilebenen 1 &amp; 2 Â· PersÃ¶nlich &amp; Ã–ffentlich</span>
           <h2 class="card-title">Mein Pendelprofil</h2>
         </div>
         ${theoryChipHtml('profile_levels', '3 Ebenen')}
@@ -1646,18 +1661,18 @@ function renderProfilView(container) {
             <input id="prof-out" class="input" type="time" value="${escapeHtml(me.outboundTime || '07:07')}">
           </div>
           <div class="field">
-            <label for="prof-ret">Rückfahrt</label>
+            <label for="prof-ret">RÃ¼ckfahrt</label>
             <input id="prof-ret" class="input" type="time" value="${escapeHtml(me.returnTime || '16:53')}">
           </div>
         </div>
         <div class="field">
-          <label for="prof-intent">Öffentliche Absicht im Zug</label>
+          <label for="prof-intent">Ã–ffentliche Absicht im Zug</label>
           <select id="prof-intent" class="select">
-            ${Object.values(INTENTS).map((i) => `<option value="${i.id}" ${me.intent === i.id ? 'selected' : ''}>${escapeHtml(i.label)} – ${escapeHtml(i.description)}</option>`).join('')}
+            ${Object.values(INTENTS).map((i) => `<option value="${i.id}" ${me.intent === i.id ? 'selected' : ''}>${escapeHtml(i.label)} â€“ ${escapeHtml(i.description)}</option>`).join('')}
           </select>
         </div>
         <div class="field">
-          <label for="prof-topic">Öffentliches Lernthema / Kurs</label>
+          <label for="prof-topic">Ã–ffentliches Lernthema / Kurs</label>
           <input id="prof-topic" class="input" type="text" maxlength="80" value="${escapeHtml(me.topic || '')}" placeholder="z. B. Corporate Finance, Statistik">
         </div>
         <button type="submit" class="btn btn--primary btn--block">Pendelprofil speichern</button>
@@ -1667,8 +1682,8 @@ function renderProfilView(container) {
     <section class="card">
       <div class="card-head">
         <div>
-          <span class="card-kicker">Profilebene 3 · System-Profil (transparent einsehbar)</span>
-          <h2 class="card-title">Aktivität &amp; Social Graph</h2>
+          <span class="card-kicker">Profilebene 3 Â· System-Profil (transparent einsehbar)</span>
+          <h2 class="card-title">AktivitÃ¤t &amp; Social Graph</h2>
         </div>
         ${theoryChipHtml('nudging', 'Nudging')}
       </div>
@@ -1722,8 +1737,8 @@ function renderProfilView(container) {
 
       <div class="toggle-row">
         <div>
-          <strong>🎓 Theorie-Chips («Warum so?»)</strong>
-          <div style="font-size:0.78rem; color:var(--ink-muted);">Verknüpft App-Features direkt mit den HSG 9,012 Kurskonzepten.</div>
+          <strong>ðŸŽ“ Theorie-Chips (Â«Warum so?Â»)</strong>
+          <div style="font-size:0.78rem; color:var(--ink-muted);">VerknÃ¼pft App-Features direkt mit den HSG 9,012 Kurskonzepten.</div>
         </div>
         <label class="switch">
           <input id="toggle-theory" type="checkbox" ${uiState.prefs.showTheoryChips ? 'checked' : ''}>
@@ -1741,13 +1756,13 @@ function renderProfilView(container) {
         ${theoryChipHtml('privacy_design', 'revDSG')}
       </div>
       <p style="font-size:0.84rem; color:var(--ink-muted); margin-top:0;">
-        Du kannst alle zu deiner Session gespeicherten Daten jederzeit als JSON exportieren oder vollständig löschen.
+        Du kannst alle zu deiner Session gespeicherten Daten jederzeit als JSON exportieren oder vollstÃ¤ndig lÃ¶schen.
         ${uiState.prefs.blockedUids.length ? `Aktuell blockiert: ${uiState.prefs.blockedUids.length} Person(en).` : ''}
       </p>
       <div class="btn-row">
-        <button type="button" class="btn btn--ghost btn--sm" id="btn-export-data">⬇️ Daten exportieren (JSON)</button>
-        ${uiState.prefs.blockedUids.length ? `<button type="button" class="btn btn--ghost btn--sm" id="btn-clear-blocks">Blockierungen zurücksetzen</button>` : ''}
-        <button type="button" class="btn btn--danger btn--sm" id="btn-delete-mydata">🗑️ Alle meine Daten löschen</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="btn-export-data">â¬‡ï¸ Daten exportieren (JSON)</button>
+        ${uiState.prefs.blockedUids.length ? `<button type="button" class="btn btn--ghost btn--sm" id="btn-clear-blocks">Blockierungen zurÃ¼cksetzen</button>` : ''}
+        <button type="button" class="btn btn--danger btn--sm" id="btn-delete-mydata">ðŸ—‘ï¸ Alle meine Daten lÃ¶schen</button>
       </div>
     </section>
   `;
@@ -1776,12 +1791,12 @@ function renderProfilView(container) {
       intent: container.querySelector('#prof-intent').value,
       topic: container.querySelector('#prof-topic').value
     });
-    showToast('Pendelprofil gespeichert ✓');
+    showToast('Pendelprofil gespeichert âœ“');
   });
 
   container.querySelector('#btn-become-host')?.addEventListener('click', async () => {
     await store.updateProfile({ role: 'host' });
-    showToast('Stark! Du bist jetzt Streckenhost ★');
+    showToast('Stark! Du bist jetzt Streckenhost â˜…');
   });
 
   container.querySelector('#toggle-gamification')?.addEventListener('change', (e) => {
@@ -1828,11 +1843,11 @@ function renderProfilView(container) {
 
   container.querySelector('#btn-delete-mydata')?.addEventListener('click', () => {
     openAppModal({
-      title: 'Datenlöschung nach revDSG bestätigen',
-      bodyHtml: `<p style="margin-top:0;">Dein Pendelprofil, deine Zug-Check-ins und lokale Einstellungen werden unwiderruflich aus diesem Raum gelöscht.</p>`,
+      title: 'DatenlÃ¶schung nach revDSG bestÃ¤tigen',
+      bodyHtml: `<p style="margin-top:0;">Dein Pendelprofil, deine Zug-Check-ins und lokale Einstellungen werden unwiderruflich aus diesem Raum gelÃ¶scht.</p>`,
       footerHtml: `
         <button type="button" class="btn btn--ghost" data-close-modal="app-modal">Abbrechen</button>
-        <button type="button" class="btn btn--danger" id="btn-confirm-delete">Endgültig löschen</button>
+        <button type="button" class="btn btn--danger" id="btn-confirm-delete">EndgÃ¼ltig lÃ¶schen</button>
       `,
       onMount: (modal) => {
         modal.querySelector('#btn-confirm-delete')?.addEventListener('click', async () => {
@@ -1847,7 +1862,7 @@ function renderProfilView(container) {
           localStorage.removeItem(PREFS_KEY);
           localStorage.removeItem(WAITLIST_KEY);
           closeModal('app-modal');
-          showToast('Alle deine Daten wurden gemäss revDSG gelöscht.');
+          showToast('Alle deine Daten wurden gemÃ¤ss revDSG gelÃ¶scht.');
           navigate('join');
         });
       }
@@ -1864,14 +1879,14 @@ function renderTheorieView(container) {
 
   container.innerHTML = `
     <section class="card card--hero">
-      <span class="card-kicker">Wissenschaftliche Fundierung · HSG 9,012 HS26</span>
+      <span class="card-kicker">Wissenschaftliche Fundierung Â· HSG 9,012 HS26</span>
       <h1 style="margin:4px 0 0; font-size:1.35rem;">Vom Konzept zum Live-Prototyp</h1>
-      <p class="card-subtitle">Jede Funktion in Campus Commuters ist direkt aus den 6 Abgabekapiteln (VL01–VL04) und dem Gastvortrag von Kai Jansen abgeleitet.</p>
+      <p class="card-subtitle">Jede Funktion in Campus Commuters ist direkt aus den 6 Abgabekapiteln (VL01â€“VL04) und dem Gastvortrag von Kai Jansen abgeleitet.</p>
       <div class="btn-row" style="margin-top:12px;">
         <button type="button" class="btn btn--secondary btn--sm" id="btn-theory-toggle-all">
-          🎓 Theorie-Chips überall: ${uiState.prefs.showTheoryChips ? 'AN' : 'AUS'}
+          ðŸŽ“ Theorie-Chips Ã¼berall: ${uiState.prefs.showTheoryChips ? 'AN' : 'AUS'}
         </button>
-        <button type="button" class="btn btn--ghost btn--sm" style="color:#fff; border-color:rgba(255,255,255,0.35);" data-nav="#/beamer">📽️ Beamer-Modus</button>
+        <button type="button" class="btn btn--ghost btn--sm" style="color:#fff; border-color:rgba(255,255,255,0.35);" data-nav="#/beamer">ðŸ“½ï¸ Beamer-Modus</button>
       </div>
     </section>
 
@@ -1938,7 +1953,7 @@ function renderBeamerQr(joinUrl) {
 
   box.innerHTML = `
     <div style="color:#17241d; font-size:0.75rem; padding:8px; text-align:center;">
-      <div style="font-size:2rem;">📱</div>
+      <div style="font-size:2rem;">ðŸ“±</div>
       <strong>QR-Ready</strong><br>
       <span>vendor/qrcode/qrcode.min.js einbinden</span>
     </div>
@@ -1951,7 +1966,7 @@ function pushBeamerPopup({ title, subtitle, anonymous = false }) {
   const item = document.createElement('div');
   item.className = `beamer-popup-item ${anonymous ? 'beamer-popup-item--anon' : ''}`;
   item.innerHTML = `
-    <span style="font-size:1.5rem;">${anonymous ? '🎧' : '🚆'}</span>
+    <span style="font-size:1.5rem;">${anonymous ? 'ðŸŽ§' : 'ðŸš†'}</span>
     <div>
       <div style="font-weight:750; font-size:0.98rem;">${escapeHtml(title)}</div>
       <div style="font-size:0.8rem; opacity:0.88;">${escapeHtml(subtitle)}</div>
@@ -1988,20 +2003,104 @@ function detectNewJoinsForBeamer(snap) {
         const isAnon = u.intent === 'mitfahren' || u.visibleInTrain === false;
         pushBeamerPopup({
           anonymous: isAnon,
-          title: isAnon ? '1 weiteres Mitglied fährt anonym mit' : `${u.displayName} ist beigetreten!`,
+          title: isAnon ? '1 weiteres Mitglied fÃ¤hrt anonym mit' : `${u.displayName} ist beigetreten!`,
           subtitle: isAnon
-            ? `Absicht: Nur mitfahren · Datenschutz gewahrt`
-            : `${u.studyProgram || 'HSG'} · steigt in ${u.boardingStation || 'Zürich HB'} ein · ${INTENTS[u.intent]?.label || ''}`
+            ? `Absicht: Nur mitfahren Â· Datenschutz gewahrt`
+            : `${u.studyProgram || 'HSG'} Â· steigt in ${u.boardingStation || 'ZÃ¼rich HB'} ein Â· ${INTENTS[u.intent]?.label || ''}`
         });
       }
     }
   });
+
+  // Auch neue Zug-Check-ins von bestehenden/anderen GerÃ¤ten als Pop-up anzeigen
+  Object.entries(checkins).forEach(([tId, map]) => {
+    Object.entries(map || {}).forEach(([uId, c]) => {
+      const key = `${tId}:${uId}`;
+      if (!uiState.knownCheckinKeys.has(key)) {
+        uiState.knownCheckinKeys.add(key);
+        if (uiState.route === 'beamer' && uiState.knownUserIds.has(uId)) {
+          const u = users[uId];
+          const train = DEFAULT_TRAINS.find((t) => t.id === tId);
+          const isAnon = c.visible === false || c.intent === 'mitfahren';
+          pushBeamerPopup({
+            anonymous: isAnon,
+            title: isAnon ? `Anonym eingecheckt (${train?.line || 'Zug'})` : `${u?.displayName || 'Mitglied'} im ${train?.line || 'Zug'} eingecheckt!`,
+            subtitle: isAnon
+              ? 'Nur mitfahren Â· nicht namentlich sichtbar'
+              : `${c.wagon || 'Wagen 7'} Â· ${INTENTS[c.intent]?.label || ''} Â· ab ${c.boardingStation || train?.from || ''}`
+          });
+        }
+      }
+    });
+  });
+}
+
+function buildUnifiedBeamerFeed(state) {
+  const items = [];
+  const users = state.users || {};
+
+  // 1. Chat- & KI-BrÃ¼cken-Nachrichten (sowohl Zug-Chat als auch Streckenchat)
+  Object.values(state.messages || {})
+    .filter((m) => !m.hidden)
+    .forEach((m) => {
+      items.push({
+        id: `msg:${m.id}`,
+        ts: m.createdAt || 0,
+        isAi: Boolean(m.isAi),
+        badge: m.isAi ? 'âš–ï¸ Art. 50' : (String(m.channelId || '').startsWith('train:') ? 'ðŸš† Zug-Chat' : 'ðŸ’¬ Chat'),
+        author: m.authorName || 'HSG-Mitglied',
+        text: m.text || ''
+      });
+    });
+
+  // 2. Zug-Check-ins von anderen GerÃ¤ten (Datenschutz fÃ¼r Â«Nur mitfahrenÂ» gewahrt!)
+  Object.entries(state.checkins || {}).forEach(([trainId, map]) => {
+    const train = DEFAULT_TRAINS.find((t) => t.id === trainId);
+    const trainLabel = train ? `${train.line} (${train.departure})` : trainId;
+    Object.values(map || {}).forEach((c) => {
+      if (c.isSeed) return;
+      const u = users[c.uid];
+      const isAnon = c.visible === false || c.intent === 'mitfahren';
+      items.push({
+        id: `ci:${trainId}:${c.uid}`,
+        ts: c.updatedAt || u?.lastActiveAt || 0,
+        isAi: false,
+        badge: isAnon ? 'ðŸŽ§ Anonym' : 'ðŸš† Check-in',
+        author: isAnon ? 'Anonymes Mitglied' : (u?.displayName || 'HSG-Mitglied'),
+        text: isAnon
+          ? `FÃ¤hrt anonym im ${trainLabel} mit (Â«Nur mitfahrenÂ»).`
+          : `Eingecheckt im ${trainLabel} Â· ${INTENTS[c.intent]?.label || c.intent}${c.topic ? ` (${c.topic})` : ''} Â· ab ${c.boardingStation || train?.from || ''} (${c.wagon || 'Wagen 7'}).`
+      });
+    });
+  });
+
+  // 3. Neue Beitritte ohne Check-in (nicht-Seed)
+  const checkedInUids = new Set();
+  Object.values(state.checkins || {}).forEach((map) => {
+    Object.keys(map || {}).forEach((id) => checkedInUids.add(id));
+  });
+  Object.values(users).forEach((u) => {
+    if (u.isSeed || checkedInUids.has(u.uid)) return;
+    const isAnon = u.visibleInTrain === false || u.intent === 'mitfahren';
+    items.push({
+      id: `join:${u.uid}`,
+      ts: u.joinedAt || u.lastActiveAt || 0,
+      isAi: false,
+      badge: 'ðŸ‘‹ Neu',
+      author: isAnon ? 'Anonymes Mitglied' : u.displayName,
+      text: isAnon
+        ? 'Ist der Community beigetreten (Modus: Nur mitfahren).'
+        : `Ist der Strecke beigetreten (${u.studyProgram || 'HSG'}, ab ${u.boardingStation || 'ZÃ¼rich HB'}).`
+    });
+  });
+
+  return items.sort((a, b) => b.ts - a.ts).slice(0, 18);
 }
 
 function renderBeamerView() {
   const snap = uiState.snapshot;
   if (!snap) return;
-  const { metrics, state, roomId, mode } = snap;
+  const { metrics, state, roomId, mode, lastError } = snap;
 
   renderBeamerQr(buildJoinUrl(roomId));
 
@@ -2011,7 +2110,14 @@ function renderBeamerView() {
   };
 
   setTxt('beamer-room-code', roomId);
-  setTxt('beamer-sync-mode', mode === 'firebase' ? 'Firebase Live' : 'Lokal-Sync');
+  const syncTag = document.getElementById('beamer-sync-mode');
+  if (syncTag) {
+    syncTag.textContent = mode === 'firebase' ? 'â— Firebase Live' : 'Lokal-Sync';
+    syncTag.style.background = mode === 'firebase' ? 'rgba(23, 155, 82, 0.28)' : 'rgba(184, 122, 28, 0.3)';
+    syncTag.style.color = mode === 'firebase' ? '#8bf2b4' : '#f7d59c';
+    syncTag.title = lastError ? `Firebase-Hinweis: ${lastError}` : (mode === 'firebase' ? 'Mit Firebase Realtime Database verbunden' : 'LÃ¤uft lokal (localStorage)');
+  }
+
   setTxt('beamer-kpi-users', metrics.totalUsers);
   setTxt('beamer-kpi-checkins', metrics.totalCheckins);
   setTxt('beamer-kpi-anon', metrics.anonymousCheckins);
@@ -2050,18 +2156,14 @@ function renderBeamerView() {
 
   const feedEl = document.getElementById('beamer-feed-list');
   if (feedEl) {
-    const msgs = Object.values(state.messages || {})
-      .filter((m) => !m.hidden)
-      .sort((a, b) => b.createdAt - a.createdAt)
-      .slice(0, 12);
-
-    feedEl.innerHTML = msgs.map((m) => `
-      <div class="beamer-feed-item ${m.isAi ? 'beamer-feed-item--ai' : ''}">
-        <div style="display:flex; justify-content:space-between; font-size:0.74rem; opacity:0.78; margin-bottom:3px;">
-          <strong>${escapeHtml(m.authorName)} ${m.isAi ? '⚖️ Art. 50' : ''}</strong>
-          <span>${formatRelativeTime(m.createdAt)}</span>
+    const feedItems = buildUnifiedBeamerFeed(state);
+    feedEl.innerHTML = feedItems.map((item) => `
+      <div class="beamer-feed-item ${item.isAi ? 'beamer-feed-item--ai' : ''}">
+        <div style="display:flex; justify-content:space-between; gap:6px; font-size:0.74rem; opacity:0.82; margin-bottom:3px;">
+          <strong>${escapeHtml(item.author)} <span style="opacity:0.85; font-weight:600;">Â· ${escapeHtml(item.badge)}</span></strong>
+          <span>${formatRelativeTime(item.ts)}</span>
         </div>
-        <div>${escapeHtml(m.text)}</div>
+        <div>${escapeHtml(item.text)}</div>
       </div>
     `).join('');
   }
@@ -2076,15 +2178,15 @@ async function triggerBeamerAction(action) {
         await modules.sim.spawnDemoBatch(store, 3);
       } else {
         const samples = [
-          { displayName: 'Lukas M.', studyProgram: 'VWL (Bachelor)', semester: 4, routeId: 'zh-sg', boardingStation: 'Winterthur', intent: 'lernen', topic: 'Makroökonomik', role: 'novice', visibleInTrain: true },
-          { displayName: 'Sofia R.', studyProgram: 'SIM (Master)', semester: 2, routeId: 'zh-sg', boardingStation: 'Zürich HB', intent: 'reden', topic: 'Kaffee & Austausch', role: 'regular', visibleInTrain: true },
+          { displayName: 'Lukas M.', studyProgram: 'VWL (Bachelor)', semester: 4, routeId: 'zh-sg', boardingStation: 'Winterthur', intent: 'lernen', topic: 'MakroÃ¶konomik', role: 'novice', visibleInTrain: true },
+          { displayName: 'Sofia R.', studyProgram: 'SIM (Master)', semester: 2, routeId: 'zh-sg', boardingStation: 'ZÃ¼rich HB', intent: 'reden', topic: 'Kaffee & Austausch', role: 'regular', visibleInTrain: true },
           { displayName: 'Anonym-Demo', studyProgram: 'BWL (Bachelor)', semester: 1, routeId: 'zh-sg', boardingStation: 'Wil SG', intent: 'mitfahren', topic: '', role: 'lurker', visibleInTrain: false }
         ];
         const pick = samples[Math.floor(Math.random() * samples.length)];
         await store.injectSimulatedMember(
           { ...pick },
           'ic1-0707-zh-sg',
-          pick.intent === 'mitfahren' ? null : `Gerade in ${pick.boardingStation} eingestiegen – Wagen 7 Oberdeck!`
+          pick.intent === 'mitfahren' ? null : `Gerade in ${pick.boardingStation} eingestiegen â€“ Wagen 7 Oberdeck!`
         );
       }
       showToast('Demo-Pendler eingestiegen (Shortcut D)');
@@ -2100,13 +2202,13 @@ async function triggerBeamerAction(action) {
           onTick: (timeLabel) => {
             if (clockEl) {
               clockEl.classList.remove('hidden');
-              clockEl.textContent = `⏱️ ${timeLabel} · ×20`;
+              clockEl.textContent = `â±ï¸ ${timeLabel} Â· Ã—20`;
             }
           }
         });
         btn?.classList.toggle('active', running);
         if (!running) clockEl?.classList.add('hidden');
-        showToast(running ? 'Zeitraffer-Szenario ×20 gestartet (S)' : 'Zeitraffer pausiert');
+        showToast(running ? 'Zeitraffer-Szenario Ã—20 gestartet (S)' : 'Zeitraffer pausiert');
         return;
       }
 
@@ -2119,7 +2221,7 @@ async function triggerBeamerAction(action) {
           uiState.beamerSimMinutes += 3;
           const hh = String(Math.floor(uiState.beamerSimMinutes / 60) % 24).padStart(2, '0');
           const mm = String(uiState.beamerSimMinutes % 60).padStart(2, '0');
-          if (clockEl) clockEl.textContent = `⏱️ ${hh}:${mm} · ×20`;
+          if (clockEl) clockEl.textContent = `â±ï¸ ${hh}:${mm} Â· Ã—20`;
           if (uiState.beamerSimMinutes % 9 === 0) {
             await triggerBeamerAction('demo');
           }
@@ -2127,10 +2229,10 @@ async function triggerBeamerAction(action) {
             clearInterval(uiState.beamerSimTimer);
             uiState.beamerSimActive = false;
             btn?.classList.remove('active');
-            showToast('IC 1 Ankunft St. Gallen (08:12) erreicht! 🎓');
+            showToast('IC 1 Ankunft St. Gallen (08:12) erreicht! ðŸŽ“');
           }
         }, 1200);
-        showToast('Zeitraffer-Szenario ×20 gestartet (Shortcut S)');
+        showToast('Zeitraffer-Szenario Ã—20 gestartet (Shortcut S)');
       } else {
         clearInterval(uiState.beamerSimTimer);
         clockEl?.classList.add('hidden');
@@ -2150,14 +2252,14 @@ async function triggerBeamerAction(action) {
       modules.map?.focusMapView?.('beamer-map', 'overview');
       const map = document.getElementById('beamer-map')?._ccFallbackMap;
       map?.setView([47.35, 9.05], 9);
-      showToast('Kartenansicht: Ostschweiz-Übersicht (C)');
+      showToast('Kartenansicht: Ostschweiz-Ãœbersicht (C)');
       break;
     }
     case 'pilot': {
       modules.map?.focusMapView?.('beamer-map', 'pilot');
       const map = document.getElementById('beamer-map')?._ccFallbackMap;
       map?.setView([47.43, 8.95], 11);
-      showToast('Kartenansicht: Pilotstrecke Zürich HB ↔ St. Gallen (Z)');
+      showToast('Kartenansicht: Pilotstrecke ZÃ¼rich HB â†” St. Gallen (Z)');
       break;
     }
     case 'exit': {
@@ -2175,7 +2277,7 @@ function openTheoryModal(theoryId) {
   const modal = document.getElementById('theory-modal');
   if (!modal || !entry) return;
 
-  document.getElementById('theory-modal-kicker').textContent = `HSG 9,012 · ${entry.chapter}`;
+  document.getElementById('theory-modal-kicker').textContent = `HSG 9,012 Â· ${entry.chapter}`;
   document.getElementById('theory-modal-title').textContent = entry.title;
   document.getElementById('theory-modal-body').innerHTML = `
     <p style="margin-top:0;">${escapeHtml(entry.summary)}</p>
@@ -2242,7 +2344,7 @@ function bindGlobalEvents() {
   document.getElementById('btn-toggle-theory-chips')?.addEventListener('click', () => {
     uiState.prefs.showTheoryChips = !uiState.prefs.showTheoryChips;
     savePrefs();
-    showToast(uiState.prefs.showTheoryChips ? '🎓 Theorie-Chips eingeblendet' : 'Theorie-Chips ausgeblendet');
+    showToast(uiState.prefs.showTheoryChips ? 'ðŸŽ“ Theorie-Chips eingeblendet' : 'Theorie-Chips ausgeblendet');
   });
 
   document.getElementById('btn-open-beamer')?.addEventListener('click', () => {
