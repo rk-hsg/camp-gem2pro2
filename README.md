@@ -1,6 +1,6 @@
 # Campus Commuters – «Aus Pendelzeit wird gemeinsame Zeit.»
 
-Vollständiger, sofort lauffähiger **Mobile-First PWA-Prototyp + Live-Beamer-Präsentationsmodus** für den HSG-Kurs **9,012 Community Management** (Prof. Dr. Vera Lenz-Kesekamp, HS26 – Gruppe 8: Nina Behrendt, Xenia Getsios, Armina Haric, Riccardo Kühne).
+Vollständiger, sofort lauffähiger **Mobile-First PWA-Prototyp + Live-Beamer-Präsentationsmodus** für den HSG-Kurs **9,012 Community Management** (Prof. Dr. Vera Lenz-Kesekamp, HS26 – Gruppe 8).
 
 - **Kein Build-Step:** Reines HTML5, CSS3 und Vanilla ES-Modules JavaScript – direkt lauffähig auf GitHub Pages.
 - **Zero-CDN-Prinzip:** Alle Drittbibliotheken (Leaflet, Firebase Modular SDK, QR-Code-Generator, Inter-Font) liegen lokal in `vendor/`.
